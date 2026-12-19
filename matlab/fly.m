@@ -27,7 +27,10 @@ s.delay = s.tapo - mot.tb; s.drift_apo = Y(end,1); s.Vapo = hypot(Y(end,3),Y(end
 s.TW = mot.I/mot.tb/(s.m0*9.80665); i = mot.t>0; s.TWpk = max(mot.F(i))/(s.m0*9.80665);
 % descent at sea-level-ish density, whole rocket (burnt-out case retained)
 Sc = pi/4*((d.chute.D_in*0.0254)^2-(d.chute.spill_mm/1e3)^2);
-s.Vd = sqrt(2*s.mb*9.80665/(1.2*Sc*d.chute.Cd)); s.tdesc = s.apogee/s.Vd; s.drift = wind*s.tdesc;
+s.Vd = sqrt(2*s.mb*9.80665/(1.2*Sc*d.chute.Cd)); 
+% chute held shut by the Chute Release down to release_m; until then the separated halves tumble (tumble_CdA is an estimate: 0.56 x body side area + 1.42 x half the fin area)
+s.Vt = sqrt(2*s.mb*9.80665/(1.2*d.chute.tumble_CdA_m2)); hr = min(d.chute.release_m, s.apogee);
+s.tdesc = (s.apogee-hr)/s.Vt + hr/s.Vd; s.drift = wind*s.tdesc; s.drift_open = wind*s.apogee/s.Vd;
 
     function m = mass(t)
         b = interp1(mot.t,mot.cumI,min(t,mot.tb)); m = md+mot.m0-mot.mp*b;

@@ -22,7 +22,7 @@ def outline(ax):
     x0 = L+d['payload_L']+d['band_L']+d['booster_L']; e = x0+d['fincan']['L']; xf = x0+f['x_from_can_fwd']
     X = np.r_[x, e]; Y = np.r_[r, D]; ax.fill(np.r_[X, X[::-1]], np.r_[Y, -Y[::-1]], fc='#EDEDED', ec='black', lw=.9, zorder=2)
     for s, k in ((1, 1), (-1, .5)):      # side view: one fin in the page, two at 60 degrees behind it
-        ax.fill([xf, xf+f['sweep'], xf+f['sweep']+f['tip'], xf+f['root']], np.array([D*(k if k < 1 else 1), k*(D+f['span']), k*(D+f['span']), D*(k if k < 1 else 1)])*s, fc='#F3C9A0', ec='black', lw=.9, zorder=3)
+        ax.fill([xf, xf+f['sweep'], xf+f['sweep']+f['tip'], xf+f['root']], np.array([D*(k if k < 1 else 1), k*(D+f['span']), k*(D+f['span']), D*(k if k < 1 else 1)])*s, fc='#8FA3CC', ec='black', lw=.9, zorder=3)
     for q in (L, L+d['payload_L'], L+d['payload_L']+d['band_L'], x0): ax.plot([q, q], [-D, D], 'k', lw=.6, zorder=3)
 
 m = table('results/motors.csv'); i = list(m['motor']).index('H100W'); g = lambda k: float(m[k][i])
@@ -42,8 +42,8 @@ ax[1].annotate(f"{g('Vmax_m_s'):.0f} m/s, Mach {g('Mach_max'):.2f}", (f['t_s'][k
 out(fig, 'flight')
 
 w = table('results/wind.csv'); fig, ax = plt.subplots(1, 2, figsize=(7, 2.8))
-ax[0].plot(w['wind_m_s'], w['x_landing_m'], '-o', color=O['blue'], label='landing'); ax[0].plot(w['wind_m_s'], w['x_apogee_m'], '--s', color=O['orange'], label='apogee'); ax[0].legend(loc='upper left')
-ax[0].set(xlabel='Wind, m/s', ylabel='Distance downwind of the pad, m')
+ax[0].plot(w['wind_m_s'], w['x_landing_m'], '-o', color=O['blue'], label='landing, Chute Release at 150 m'); ax[0].plot(w['wind_m_s'], w['x_landing_chute_at_apogee_m'], '-.^', color=O['vermillion'], label='landing, chute at apogee'); ax[0].plot(w['wind_m_s'], w['x_apogee_m'], '--s', color=O['orange'], label='apogee'); ax[0].legend(loc='upper left')
+ax[0].set(xlabel='Wind, m/s', ylabel='Distance downwind of the pad, m', ylim=(-300, 1900))
 ax[1].plot(w['wind_m_s'], w['AoA_rail_exit_deg'], '-o', color=O['green']); ax[1].set(xlabel='Wind, m/s', ylabel='Angle of attack at rail exit, deg'); out(fig, 'wind')
 
 c = table('results/drag.csv'); fig, ax = plt.subplots(figsize=(5, 3.1))

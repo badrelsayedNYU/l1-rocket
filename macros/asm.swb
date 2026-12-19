@@ -103,6 +103,12 @@ Sk m, "Top Plane"
 m.SketchManager.CreateCircleByRadius x / 1000, 0, 0, r / 1000
 CutAll m, True, False
 End Sub
+Sub Flat(m As Object, ByVal s As String)
+' cuts the sketched outline through the part along Z
+Sk m, "Front Plane"
+Draw m, s
+CutAll m, True, False
+End Sub
 Sub Pat(m As Object, ByVal n As Integer)
 ' circular pattern of the last feature about the rocket axis
 Dim f As Object, g As Object

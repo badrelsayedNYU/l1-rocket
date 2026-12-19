@@ -2,23 +2,23 @@
 
 A 54 mm, minimum-cost high-power rocket for a Level 1 certification flight: cardboard airframe, 3D-printed ABS nose cone and fin can, commercial AeroTech H100W motor. Designed in SolidWorks, with flight, flutter and drag checks in MATLAB, Ansys and Fluent.
 
-**Status: revision 1, in progress.** Nothing has been built or flown. Every number below is a prediction.
+**Status: revision 2, in progress.** Nothing has been built or flown. Every number below is a prediction.
 
 ![Rocket](figures/view_iso.png)
 
-| Revision 1, H100W | |
+| Revision 2, H100W | |
 |---|---|
 | Length, body diameter | 1126 mm, 57.4 mm |
-| Mass at liftoff, at burnout | 1182 g, 1061 g |
-| CG at liftoff, at burnout (from the nose tip) | 790 mm, 761 mm |
+| Mass at liftoff, at burnout | 1199 g, 1078 g |
+| CG at liftoff, at burnout (from the nose tip) | 791 mm, 763 mm |
 | CP (from the nose tip) | 883 mm |
-| Stability margin at liftoff, at burnout | 1.62, 2.13 calibers |
-| Thrust to weight, speed leaving a 1.83 m rail | 8.2, 16.4 m/s |
-| Max speed | 159 m/s, Mach 0.47 |
-| Apogee | 882 m (2892 ft) |
+| Stability margin at liftoff, at burnout | 1.61, 2.10 calibers |
+| Thrust to weight, speed leaving a 1.83 m rail | 8.1, 16.4 m/s |
+| Max speed | 157 m/s, Mach 0.46 |
+| Apogee | 872 m (2862 ft) |
 | Ejection delay needed | 10.4 s (trim the 14 s delay to 10 s) |
-| Descent speed under a 36 in parachute | 5.8 m/s |
-| Fin flutter speed, margin on max speed | 373 m/s, 2.3 |
+| Descent before, after the parachute opens at 150 m | about 18 m/s (estimate), 5.8 m/s |
+| Fin flutter speed, margin on max speed | 373 m/s, 2.4 |
 
 ![Section](figures/view_section.png)
 ![Exploded](figures/view_exploded.png)
@@ -32,20 +32,20 @@ A 54 mm, minimum-cost high-power rocket for a Level 1 certification flight: card
 
 | Motor | Liftoff mass | Stability | Rail exit | Max speed | Apogee |
 |---|---|---|---|---|---|
-| H100W (38 mm) | 1182 g | 1.62 cal | 16.4 m/s | 159 m/s | 882 m (2892 ft) |
-| H123W (38 mm) | 1199 g | 1.55 cal | 18.5 m/s | 162 m/s | 905 m (2969 ft) |
-| H135W (29 mm) | 1133 g | 1.91 cal | 18.8 m/s | 170 m/s | 904 m (2966 ft) |
-| H169WS (29 mm) | 1123 g | 1.95 cal | 24.9 m/s | 186 m/s | 927 m (3041 ft) |
-| H219T (38 mm) | 1182 g | 1.62 cal | 26.6 m/s | 188 m/s | 896 m (2940 ft) |
-| H130W (38 mm) | 1158 g | 1.70 cal | 25.5 m/s | 158 m/s | 817 m (2681 ft) |
-| I140W (38 mm) | 1277 g | 1.40 cal | 19.2 m/s | 217 m/s | 1263 m (4145 ft) |
+| H100W (38 mm) | 1199 g | 1.61 cal | 16.4 m/s | 157 m/s | 872 m (2862 ft) |
+| H123W (38 mm) | 1217 g | 1.54 cal | 18.3 m/s | 160 m/s | 896 m (2940 ft) |
+| H135W (29 mm) | 1150 g | 1.89 cal | 18.6 m/s | 167 m/s | 895 m (2938 ft) |
+| H169WS (29 mm) | 1140 g | 1.93 cal | 24.7 m/s | 184 m/s | 920 m (3017 ft) |
+| H219T (38 mm) | 1199 g | 1.60 cal | 26.4 m/s | 185 m/s | 889 m (2917 ft) |
+| H130W (38 mm) | 1175 g | 1.69 cal | 25.3 m/s | 156 m/s | 809 m (2654 ft) |
+| I140W (38 mm) | 1294 g | 1.39 cal | 19.0 m/s | 215 m/s | 1257 m (4124 ft) |
 
-The parachute opens at apogee, so wind moves the landing point a lot: about 570 m downwind in a 4 m/s wind and 810 m in 6 m/s. Opening it lower is the main open choice.
+The motor pushes the parachute out at apogee, and a Jolly Logic Chute Release holds it shut until 150 m (500 ft). In a 4 m/s wind the rocket should land about 230 m downwind, against 560 m if the parachute opened at apogee. The fall before 150 m assumes the two halves tumble at about 18 m/s, which is an estimate. If the release does not open, the rocket lands at that speed, so test it on the ground first.
 
 ![Wind](figures/wind.png)
 ![Drag](figures/drag.png)
 
-Finish matters. A rough print (150 µm) loses about 48 m of apogee and a well sanded one (20 µm) gains about 54 m against the 60 µm assumed here.
+Finish matters. A rough print (150 µm) loses about 46 m of apogee and a well sanded one (20 µm) gains about 52 m against the 60 µm assumed here.
 
 ## Nose cone drag
 
@@ -97,7 +97,7 @@ F370, ABS, all three parts fit on one tray. Print the fin can standing on its af
 
 ## Cost
 
-About $416 with everything, including $62 for the motor and $100 for the altimeter and battery, which are not needed to certify. Prices are from 2026-12-19, before shipping, tax and club membership. See [docs/parts.csv](docs/parts.csv) and [docs/L1_certification.md](docs/L1_certification.md).
+About $556 with everything, including $62 for the motor, $140 for the Chute Release and $100 for the altimeter and battery, which are not needed to certify. Prices are from 2026-12-19, before shipping, tax and club membership. See [docs/parts.csv](docs/parts.csv) and [docs/L1_certification.md](docs/L1_certification.md).
 
 ## Assumptions
 
@@ -105,6 +105,13 @@ About $416 with everything, including $62 for the motor and $100 for the altimet
 - The motor, retainer, rail buttons and altimeter are modelled from published or approximate dimensions, not vendor CAD.
 - Parachute drag coefficient 0.8, rail 1.83 m tilted 3° downwind, launch site at 120 m and 15 °C.
 - Constant wind with height, no gusts, no roll.
+
+## Revisions
+
+| | Liftoff mass | Stability | Apogee | Change |
+|---|---|---|---|---|
+| 1 | 1182 g | 1.62 cal | 882 m | first design |
+| 2 | 1199 g | 1.61 cal | 872 m | Chute Release (17.5 g), dark blue nose and fins |
 
 ## Layout
 

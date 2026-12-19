@@ -27,3 +27,5 @@ fluent/*.xy
 macros/dirty.swb
 matlab/trade.m
 matlab/mass_estimate.csv
+out/contact_sheet*
+out/rebuild.txt
