@@ -15,16 +15,17 @@ Checked 2026-12-19. NAR and Tripoli pages refused direct reading, so items marke
 
 **What usually fails a flight (verify on the form):** unstable flight, no parachute, motor not retained, or damage that stops it from flying again.
 
-**FAA:** this design has 121 g of propellant and weighs 1182 g at liftoff. Class 1 allows up to 125 g, and older editions of 14 CFR 101.22 add a 1500 g limit, so it fits both. The club still holds the waiver and runs the range. Any I motor here goes over 125 g and becomes Class 2.
+**FAA:** this design has 121 g of propellant and weighs 1199 g at liftoff. Class 1 allows up to 125 g, and older editions of 14 CFR 101.22 add a 1500 g limit, so it fits both. The club still holds the waiver and runs the range. Any I motor here goes over 125 g and becomes Class 2.
 
-**Launch site, nearest found:** METRA, Pine Island NY (Tripoli 094), waiver 4500 ft above ground, high-power range fee $20 a weekend. 2027 dates were not posted. The I140W (4145 ft) is too close to that waiver.
+**Launch site, nearest found:** METRA, Pine Island NY (Tripoli 094), waiver 4500 ft above ground, high-power range fee $20 a weekend. 2027 dates were not posted. The I140W (4124 ft) is too close to that waiver.
 
 **Motor purchase:** online sellers ask for Level 1 proof and charge hazmat shipping. First-time flyers normally buy from the on-site vendor and fly under the certification attempt, so ask the club to hold an H100W.
 
 ## Flight-day checklist
 - [ ] Ejection delay trimmed from 14 s to 10 s
-- [ ] Balance point with motor loaded at 790 mm from the nose tip or further forward (CP is at 883 mm)
+- [ ] Balance point with motor loaded at 791 mm from the nose tip or further forward (CP is at 883 mm)
 - [ ] Parachute wrapped in the blanket, shock cord anchored at both ends, coupler slides with a light pull
+- [ ] Chute Release charged, set to 500 ft, switched on, and ground-tested beforehand
 - [ ] Retainer cap tight, buttons slide on a 1010 rail
 - [ ] Altimeter on, rivets in
 - [ ] Wind below 9 m/s (20 mph), the safety-code limit (verify)

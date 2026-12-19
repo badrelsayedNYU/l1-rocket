@@ -6,8 +6,8 @@ G = 2.3e9/(2*1.35); Vf = flutter(d, G, d.site.elev_m+300);
 r = table();
 for m = ["H100W" "H123W" "H135W" "H169WS" "H219T" "H130W" "I140W"]
     mo = motor_read(m); s = fly(d,mt,mo,0);
-    r = [r; table(m,mo.d*1e3,mo.I,mo.mp*1e3,s.m0*1e3,s.mb*1e3,s.a.Xcp,s.xcg0,s.xcgb,s.stab0,s.stabrail,s.stabb,s.TW,s.vrail,s.Vmax,s.Mmax,s.amax,s.qmax/1e3,s.apogee,s.apogee/.3048,s.delay,s.Vd,Vf/s.Vmax, ...
-        'VariableNames',{'motor','dia_mm','impulse_Ns','prop_g','liftoff_g','burnout_g','CP_mm','CG_liftoff_mm','CG_burnout_mm','stab_liftoff_cal','stab_rail_exit_cal','stab_burnout_cal','thrust_to_weight','rail_exit_m_s','Vmax_m_s','Mach_max','accel_max_g','q_max_kPa','apogee_m','apogee_ft','delay_s','descent_m_s','flutter_margin'})]; %#ok<AGROW>
+    r = [r; table(m,mo.d*1e3,mo.I,mo.mp*1e3,s.m0*1e3,s.mb*1e3,s.a.Xcp,s.xcg0,s.xcgb,s.stab0,s.stabrail,s.stabb,s.TW,s.vrail,s.Vmax,s.Mmax,s.amax,s.qmax/1e3,s.apogee,s.apogee/.3048,s.delay,s.Vt,s.Vd,Vf/s.Vmax, ...
+        'VariableNames',{'motor','dia_mm','impulse_Ns','prop_g','liftoff_g','burnout_g','CP_mm','CG_liftoff_mm','CG_burnout_mm','stab_liftoff_cal','stab_rail_exit_cal','stab_burnout_cal','thrust_to_weight','rail_exit_m_s','Vmax_m_s','Mach_max','accel_max_g','q_max_kPa','apogee_m','apogee_ft','delay_s','tumble_m_s','descent_m_s','flutter_margin'})]; %#ok<AGROW>
 end
 writetable(r, [R 'motors.csv']); disp(r(:,[1 5 10 14 15 19 20 21 23]))
 % baseline time history
@@ -16,7 +16,7 @@ writetable(table(s.t(k),s.y(k,1),s.y(k,2),s.V(k),s.M(k),s.acc(k)/9.80665,rad2deg
 % wind, mass and drag sensitivity
 w = table();
 for v = 0:2:10
-    q = fly(d,mt,mo,v); w = [w; table(v,q.apogee,q.Vapo,rad2deg(atan(v/q.vrail)),q.drift_apo,q.drift_apo+q.drift,q.tdesc,'VariableNames',{'wind_m_s','apogee_m','V_apogee_m_s','AoA_rail_exit_deg','x_apogee_m','x_landing_m','descent_s'})]; %#ok<AGROW>
+    q = fly(d,mt,mo,v); w = [w; table(v,q.apogee,q.Vapo,rad2deg(atan(v/q.vrail)),q.drift_apo,q.drift_apo+q.drift,q.drift_apo+q.drift_open,q.tdesc,'VariableNames',{'wind_m_s','apogee_m','V_apogee_m_s','AoA_rail_exit_deg','x_apogee_m','x_landing_m','x_landing_chute_at_apogee_m','descent_s'})]; %#ok<AGROW>
 end
 writetable(w, [R 'wind.csv']); disp(w)
 c = table();
@@ -28,7 +28,6 @@ for f = [20 60 150]
     e = d; e.finish_um = f; q = fly(e,mt,mo,0); c = [c; table("finish "+f+" um",q.apogee,q.delay,'VariableNames',{'change','apogee_m','delay_s'})]; %#ok<AGROW>
 end
 writetable(c, [R 'sensitivity.csv']); disp(c)
-% static margin with a fin-size step, to show where 1.5 cal sits
 % drag coefficient and flutter curves
 M = (0.05:0.01:0.85)'; a = aero(d); V = M*340.3;
 CDon = arrayfun(@(m) a.CD(m,m*340.3,1.21,1.8e-5,true),M); CDoff = arrayfun(@(m) a.CD(m,m*340.3,1.21,1.8e-5,false),M);
