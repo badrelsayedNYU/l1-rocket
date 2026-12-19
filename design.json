@@ -1,6 +1,6 @@
 {
  "name": "L1 rocket",
- "rev": "A",
+ "rev": "B",
  "units": "mm, g, N, s; x measured aft from the nose tip",
  "D": 57.404,
  "tube_ID": 54.356,
@@ -47,7 +47,9 @@
  "chute": {
   "D_in": 36,
   "spill_mm": 106,
-  "Cd": 0.8
+  "Cd": 0.8,
+  "release_m": 150,
+  "tumble_CdA_m2": 0.055
  },
  "rail": {
   "L_m": 1.83,

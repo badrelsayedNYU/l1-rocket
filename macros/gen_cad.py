@@ -13,7 +13,7 @@ RIV, VENT, ROD, RODX = 2.0, 1.0, 2.6, 19.0
 
 out = []; place = []
 ABS, CARD, PLY, STEEL, ALU = 1.05, 0.90, 0.65, 7.85, 2.70      # g/cc; cardboard and plywood are assumed until weighed
-COL = {'abs': (235, 95, 20), 'tube': (240, 240, 240), 'kraft': (170, 130, 90), 'ply': (205, 170, 120), 'steel': (150, 155, 160), 'alu': (35, 35, 38),
+COL = {'abs': (16, 42, 104), 'tube': (240, 240, 240), 'kraft': (170, 130, 90), 'ply': (205, 170, 120), 'steel': (150, 155, 160), 'alu': (35, 35, 38),
        'motor': (60, 60, 65), 'chute': (200, 30, 40), 'cord': (215, 190, 90), 'pcb': (20, 60, 130), 'batt': (170, 175, 185), 'band': (25, 25, 28), 'sled': (60, 62, 66)}
 
 def seg(kind, pts): return kind + ' ' + ' '.join(f'{v:.4f}' for p in pts for v in p)
@@ -68,8 +68,10 @@ part('Altimeter_BlueJay', [f'Prism m, "{box(16.5,36.8)}", 1.6', f'Prism m, "{box
 part('Battery_LiPo_400mAh', [f'Prism m, "{box(25,35)}", 5.5'], 1, 'batt', x_cpl+17.5, xz=(0, -4.35), mass=9.5)
 # recovery gear, packed
 x_ch = x_cpl+h/2+3+20
-part('Parachute_36in_packed', [rev([(0, 0), (18, 0), (23, 6), (23, 104), (18, 110), (0, 110)])], 1, 'chute', x_ch+110, mass=79+15+16)
-part('Shock_Cord_15ft_packed', [rev([(6, 0), (16, 0), (20, 4), (20, 26), (16, 30), (6, 30)])], 1, 'cord', x_ch+110+33, mass=18)
+lc = 141.0                                                              # bundle with a flat for the Chute Release; same volume as a 110 mm round one
+part('Parachute_36in_packed', [rev([(0, 0), (18, 0), (23, 6), (23, lc-6), (18, lc), (0, lc)]), f'Flat m, "{seg("L", [(10.3,-5),(30,-5),(30,lc+5),(10.3,lc+5),(10.3,-5)])}"'], 1, 'chute', x_ch+lc, mass=79+15+16)
+part('Chute_Release_JollyLogic', [f'Prism m, "{seg("L", [(0,0),(11.5,0),(11.5,54),(0,54),(0,0)])}", 31'], 1, 'sled', x_ch+lc/2+27, xz=(10.4, 0), mass=17.5)
+part('Shock_Cord_15ft_packed', [rev([(6, 0), (16, 0), (20, 4), (20, 26), (16, 30), (6, 30)])], 1, 'cord', x_ch+lc+33, mass=18)
 B = d['booster_L']; b1, b2 = d['rail_button_x']
 part('Booster_Tube_LOC54', [tube(r, ri, 0, B), f'HoleX m, {x_can-b1:.3f}, 2.2', f'Hole m, 0, {B-95:.3f}, 1.5, False'], CARD, 'tube', x_can)
 x_mf = LT-M['L']                                                        # motor tube front face
@@ -110,8 +112,8 @@ sw_ = lambda f, call: open(R/'macros'/f, 'w', newline='\r\n', encoding='ascii').
 sw_('asm.swb', 'Build "place.csv", "Rocket_L1", True')
 sw_('asm_exploded.swb', 'Build "place_exploded.csv", "Rocket_L1_exploded", False')
 # exploded layout: slide each part along the axis by a hand-picked distance (mm, + = toward the nose)
-MOVE = {'Nose_Cone_F370': 702, 'Payload_Tube_LOC54': 626, 'Eyebolt_10-24-2': 531, 'AvBay_Lid-2': 507, 'AvBay_Rod_10-24': 480, 'AvBay_Sled_F370': 480, 'Altimeter_BlueJay': 480,
-        'Battery_LiPo_400mAh': 480, 'Switch_Band': 314, 'AvBay_Coupler': 314, 'AvBay_Lid-1': 295, 'Eyebolt_10-24-1': 281, 'Parachute_36in_packed': 262, 'Shock_Cord_15ft_packed': 245,
+MOVE = {'Nose_Cone_F370': 733, 'Payload_Tube_LOC54': 657, 'Eyebolt_10-24-2': 562, 'AvBay_Lid-2': 538, 'AvBay_Rod_10-24': 511, 'AvBay_Sled_F370': 511, 'Altimeter_BlueJay': 511,
+        'Battery_LiPo_400mAh': 511, 'Switch_Band': 345, 'AvBay_Coupler': 345, 'AvBay_Lid-1': 326, 'Eyebolt_10-24-1': 312, 'Parachute_36in_packed': 293, 'Chute_Release_JollyLogic': 293, 'Shock_Cord_15ft_packed': 276,
         'Booster_Tube_LOC54': 0, 'Centering_Ring_fwd': -108, 'Motor_Tube_38': -108, 'Fin_Can_F370': -108, 'Motor_AeroTech_H100W_DMS': -175, 'Retainer_AeroPack_RA38P': -205, 'Rail_Button_1010-1': 0, 'Rail_Button_1010-2': -108}
 seen = {}; ex = []
 for p_ in place:

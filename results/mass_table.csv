@@ -12,8 +12,9 @@ item,mass_g,x_mm,len_mm
 "AvBay_Sled_F370",20.487,553.7,110
 "Altimeter_BlueJay",4.7,553.426,20
 "Battery_LiPo_400mAh",9.5,553.7,20
-"Parachute_36in_packed",110,701.55,110
-"Shock_Cord_15ft_packed",18,774.55,20
+"Parachute_36in_packed",110,717.05,110
+"Chute_Release_JollyLogic",17.5,717.05,20
+"Shock_Cord_15ft_packed",18,805.55,20
 "Booster_Tube_LOC54",85.593,744.171,355.6
 "Motor_Tube_38",40.136,977.3,279.4
 "Centering_Ring_fwd",3.966,852.775,20
