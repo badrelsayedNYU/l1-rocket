@@ -1,0 +1,293 @@
+Dim sw As Object
+Const W As String = "D:\SOILDWORKS HUB\Rocket"
+Sub LG(ByVal s As String)
+Open W & "\out\build.txt" For Append As #9: Print #9, s: Close #9
+End Sub
+Function NP() As Object
+Dim m As Object
+Set m = sw.NewDocument(sw.GetUserPreferenceStringValue(8), 0, 0, 0)
+If m Is Nothing Then Set m = sw.NewDocument("C:\ProgramData\SOLIDWORKS\SOLIDWORKS 2027\templates\Part.PRTDOT", 0, 0, 0)
+m.ClearSelection2 True
+m.Extension.SelectByID2 "Front Plane", "PLANE", 0, 0, 0, False, 0, Nothing, 0
+m.Extension.SelectByID2 "Right Plane", "PLANE", 0, 0, 0, True, 0, Nothing, 0
+m.InsertAxis2 True
+m.FeatureByPositionReverse(0).Name = "RocketAxis"
+Set NP = m
+End Function
+Sub Sk(m As Object, ByVal pl As String)
+m.ClearSelection2 True
+m.Extension.SelectByID2 pl, "PLANE", 0, 0, 0, False, 0, Nothing, 0
+m.SketchManager.InsertSketch True
+m.SketchManager.AddToDB = True
+End Sub
+Sub Draw(m As Object, ByVal s As String)
+Dim g As Variant, p() As String, i As Long, n As Long, k As Integer, a() As Double
+g = Split(s, "|")
+For k = 0 To UBound(g)
+  p = Split(g(k), " "): n = UBound(p) \ 2
+  If p(0) = "L" Then
+    For i = 0 To n - 2
+      m.SketchManager.CreateLine Val(p(1 + 2 * i)) / 1000, Val(p(2 + 2 * i)) / 1000, 0, Val(p(3 + 2 * i)) / 1000, Val(p(4 + 2 * i)) / 1000, 0
+    Next i
+  Else
+    ReDim a(3 * n - 1)
+    For i = 0 To n - 1
+      a(3 * i) = Val(p(1 + 2 * i)) / 1000: a(3 * i + 1) = Val(p(2 + 2 * i)) / 1000: a(3 * i + 2) = 0
+    Next i
+    m.SketchManager.CreateSpline (a)
+  End If
+Next k
+End Sub
+Sub Chk(m As Object, f As Object, ByVal what As String)
+If f Is Nothing Then LG "  FAILED " & what
+End Sub
+Sub Rev(m As Object, ByVal s As String)
+Dim f As Object
+Sk m, "Front Plane"
+m.SketchManager.CreateCenterLine 0, -0.05, 0, 0, 0.45, 0
+Draw m, s
+m.SketchManager.AddToDB = False
+m.SketchManager.InsertSketch True
+Set f = m.FeatureManager.FeatureRevolve2(True, True, False, False, False, False, 0, 0, 6.28318530717959, 0, False, False, 0, 0, 0, 0, 0, True, True, True)
+Chk m, f, "revolve"
+End Sub
+Sub Tor(m As Object, ByVal yc As Double, ByVal rr As Double, ByVal rt As Double)
+Dim f As Object
+Sk m, "Front Plane"
+m.SketchManager.CreateCenterLine -0.02, yc / 1000, 0, 0.02, yc / 1000, 0
+m.SketchManager.CreateCircleByRadius 0, (yc + rr) / 1000, 0, rt / 1000
+m.SketchManager.AddToDB = False
+m.SketchManager.InsertSketch True
+Set f = m.FeatureManager.FeatureRevolve2(True, True, False, False, False, False, 0, 0, 6.28318530717959, 0, False, False, 0, 0, 0, 0, 0, True, True, True)
+Chk m, f, "torus"
+End Sub
+Sub Prism(m As Object, ByVal s As String, ByVal t As Double)
+Dim f As Object
+Sk m, "Front Plane"
+Draw m, s
+m.SketchManager.AddToDB = False
+m.SketchManager.InsertSketch True
+Set f = m.FeatureManager.FeatureExtrusion3(True, False, False, 6, 0, t / 1000, 0, False, False, False, False, 0, 0, False, False, False, False, True, True, True, 0, 0, False)
+Chk m, f, "prism"
+End Sub
+Sub CylY(m As Object, ByVal x As Double, ByVal r As Double, ByVal h As Double)
+Dim f As Object
+Sk m, "Top Plane"
+m.SketchManager.CreateCircleByRadius x / 1000, 0, 0, r / 1000
+m.SketchManager.AddToDB = False
+m.SketchManager.InsertSketch True
+Set f = m.FeatureManager.FeatureExtrusion3(True, False, False, 0, 0, h / 1000, 0, False, False, False, False, 0, 0, False, False, False, False, True, True, True, 0, 0, False)
+Chk m, f, "cylinder"
+End Sub
+Sub CutAll(m As Object, ByVal both As Boolean, ByVal flip As Boolean)
+Dim f As Object
+m.SketchManager.AddToDB = False
+m.SketchManager.InsertSketch True
+Set f = m.FeatureManager.FeatureCut4(Not both, False, flip, 1, IIf(both, 1, 0), 0.01, 0.01, False, False, False, False, 0, 0, False, False, False, False, False, True, True, True, True, False, 0, 0, False, False)
+Chk m, f, "cut"
+End Sub
+Sub Hole(m As Object, ByVal x As Double, ByVal y As Double, ByVal r As Double, ByVal both As Boolean)
+' radial hole on the +Z or -Z side only
+Sk m, "Front Plane"
+m.SketchManager.CreateCircleByRadius x / 1000, y / 1000, 0, r / 1000
+CutAll m, both, True
+End Sub
+Sub HoleX(m As Object, ByVal y As Double, ByVal r As Double)
+' radial hole through the -X wall
+Sk m, "Right Plane"
+m.SketchManager.CreateCircleByRadius 0, y / 1000, 0, r / 1000
+CutAll m, False, False
+End Sub
+Sub HoleY(m As Object, ByVal x As Double, ByVal r As Double)
+Sk m, "Top Plane"
+m.SketchManager.CreateCircleByRadius x / 1000, 0, 0, r / 1000
+CutAll m, True, False
+End Sub
+Sub Pat(m As Object, ByVal n As Integer)
+' circular pattern of the last feature about the rocket axis
+Dim f As Object, g As Object
+Set f = m.FeatureByPositionReverse(0)
+m.ClearSelection2 True
+m.Extension.SelectByID2 "RocketAxis", "AXIS", 0, 0, 0, False, 1, Nothing, 0
+f.Select2 True, 4
+Set g = m.FeatureManager.FeatureCircularPattern5(n, 6.28318530717959 / n, False, "NULL", False, False, False, False, False, False, 1, 0.1, "NULL", False)
+Chk m, g, "pattern"
+End Sub
+Sub Edges(m As Object, ByVal rmin As Double, ByVal rad As Double)
+' rounds the fin edges: every straight edge lying wholly outside radius rmin (mm) and not a tip corner across the thickness
+Dim b As Variant, e As Variant, p As Variant, q As Variant, r1 As Double, r2 As Double, n As Integer, f As Object, i As Integer, c As Object
+b = m.GetBodies2(0, True)
+m.ClearSelection2 True
+For Each e In b(0).GetEdges
+  Set c = e.GetCurve
+  If c.IsLine Then
+    If Not e.GetStartVertex Is Nothing Then
+      p = e.GetStartVertex.GetPoint: q = e.GetEndVertex.GetPoint
+      r1 = Sqr(p(0) ^ 2 + p(2) ^ 2) * 1000: r2 = Sqr(q(0) ^ 2 + q(2) ^ 2) * 1000
+      If (r1 > rmin Or r2 > rmin) And Abs(p(1) - q(1)) > 0.0005 Then
+        e.Select4 True, Nothing: n = n + 1
+      End If
+    End If
+  End If
+Next
+LG "  fin edges selected " & n
+Set f = m.FeatureManager.FeatureFillet3(195, rad / 1000, 0, 0, 0, 0, 0, (Empty), (Empty), (Empty), (Empty), (Empty), (Empty), (Empty))
+Chk m, f, "fillet"
+End Sub
+Sub Paint(m As Object, v() As Double)
+' face colours: a document colour alone stays grey in SW 2027. References are dropped before the part closes, or the macro dies.
+Dim b As Variant, f As Object
+b = m.GetBodies2(0, True)
+Set f = b(0).GetFirstFace
+Do While Not f Is Nothing
+  f.MaterialPropertyValues = (v)
+  Set f = f.GetNextFace
+Loop
+b = Empty
+End Sub
+Sub Done(m As Object, ByVal nm As String, ByVal rho As Double, ByVal cr As Integer, ByVal cg As Integer, ByVal cb As Integer)
+Dim e As Long, wn As Long, mp As Object, v(8) As Double, vol As Double, c As Variant, b As Variant, ok As Boolean
+m.ForceRebuild3 False
+Set mp = m.Extension.CreateMassProperty
+vol = mp.Volume * 1000000#: c = mp.CenterOfMass
+If rho < 0 Then rho = -rho / vol
+ok = m.Extension.SetUserPreferenceDouble(7, 0, rho * 1000)
+v(0) = cr / 255: v(1) = cg / 255: v(2) = cb / 255: v(3) = 1: v(4) = 1: v(5) = 0.4: v(6) = 0.4: v(7) = 0: v(8) = 0
+m.MaterialPropertyValues = (v)
+Paint m, v
+b = m.GetBodies2(0, True)
+m.Extension.SaveAs3 W & "\parts\" & nm & ".SLDPRT", 0, 1, Nothing, Nothing, e, wn
+Open W & "\out\part_mass.csv" For Append As #8
+Print #8, nm & "," & Format(vol, "0.0000") & "," & Format(rho, "0.00000") & "," & Format(vol * rho, "0.000") & "," & Format(c(0) * 1000, "0.000") & "," & Format(c(1) * 1000, "0.000") & "," & Format(c(2) * 1000, "0.000") & "," & (UBound(b) + 1) & "," & ok & "," & Format(m.Extension.CreateMassProperty.Mass * 1000, "0.000")
+Close #8
+LG nm & " err=" & e & " bodies=" & (UBound(b) + 1)
+b = Empty: Set mp = Nothing
+If nm Like "*_F370" Then
+  m.Extension.SaveAs3 W & "\out\" & nm & ".STL", 0, 1, Nothing, Nothing, e, wn
+End If
+sw.CloseDoc m.GetTitle
+End Sub
+
+Sub main()
+On Error GoTo fail
+Set sw = Application.SldWorks
+Dim m As Object
+sw.CloseDoc "Rocket_L1.SLDASM"
+' Nose_Cone_F370
+Set m = NP()
+Rev m, "S 0.0000 347.0000 0.0942 346.9017 0.2663 346.6067 0.4890 346.1153 0.7524 345.4278 1.0506 344.5447 1.3796 343.4666 1.7364 342.1942 2.1185 340.7284 2.5238 339.0702 2.9506 337.2207 3.3973 335.1813 3.8625 332.9532 4.3449 330.5381 4.8432 327.9376 5.3564 325.1534 5.8834 322.1875 6.4231 319.0420 6.9746 315.7189 7.5368 312.2205 8.1090 308.5493 8.6900 304.7077 9.2792 300.6985 9.8755 296.5242 10.4781 292.1879 11.0862 287.6924 11.6989 283.0409 12.3154 278.2365 12.9348 273.2826 13.5564 268.1824 14.1792 262.9396 14.8025 257.5578 15.4255 252.0405 16.0472 246.3916 16.6669 240.6150 17.2838 234.7145 17.8969 228.6944 18.5055 222.5586 19.1087 216.3114 19.7056 209.9571 20.2954 203.5000 20.8771 196.9446 21.4498 190.2953 22.0126 183.5567 22.5645 176.7334 23.1045 169.8301 23.6315 162.8516 24.1445 155.8026 24.642" & _
+"3 148.6879 25.1235 141.5124 25.5870 134.2811 26.0311 126.9988 26.4542 119.6707 26.8545 112.3016 27.2297 104.8967 27.5772 97.4610 27.8936 89.9997 28.1745 82.5178 28.4135 75.0204 28.5994 67.5128 28.7020 60.0000|L 28.7020 60.0000 27.0000 60.0000 27.0000 0.0000 24.6000 0.0000 24.6000 64.0000 26.0144 74.9525|S 26.0144 74.9525 25.7760 82.4345 25.4955 89.9038 25.1795 97.3542 24.8325 104.7800 24.4578 112.1758 24.0580 119.5364 23.6353 126.8566 23.1916 134.1313 22.7287 141.3554 22.2479 148.5238 21.7506 155.6317 21.2381 162.6741 20.7115 169.6462 20.1720 176.5431 19.6207 183.3601 19.0584 190.0924 18.4862 196.7355 17.9050 203.2848 17.3159 209.7357 16.7195 216.0839 16.1169 222.3248 15.5089 228.4544 14.8964 234.4682 14.2803 240.3622 13.6612 246.1323 13.0402 251.7746 12.4181 257.2851 11.7956 262.6601 11.1" & _
+"736 267.8958 10.5529 272.9886 9.9344 277.9350 9.3189 282.7315 8.7073 287.3749 8.1003 291.8619 7.4989 296.1894 6.9040 300.3544 6.3163 304.3539 5.7368 308.1852 5.1663 311.8454 4.6060 315.3321 4.0566 318.6428 3.5191 321.7749 2.9948 324.7262 2.4845 327.4945|L 2.4845 327.4945 0.0000 327.4945 0.0000 347.0000"
+Hole m, 0, 30.000, 2.0, False
+Pat m, 3
+Done m, "Nose_Cone_F370", 1.05, 235, 95, 20
+' Payload_Tube_LOC54
+Set m = NP()
+Rev m, "L 27.1780 0.0000 28.7020 0.0000 28.7020 254.0000 27.1780 254.0000 27.1780 0.0000"
+Hole m, 0, 224.000, 2.0, False
+Pat m, 3
+Hole m, 0, 25.000, 2.0, False
+Pat m, 3
+Hole m, 0, 127.000, 1.5, False
+Done m, "Payload_Tube_LOC54", 0.9, 240, 240, 240
+' AvBay_Coupler
+Set m = NP()
+Rev m, "L 25.8000 0.0000 27.1000 0.0000 27.1000 139.7000 25.8000 139.7000 25.8000 0.0000"
+Hole m, 0, 107.550, 2.0, False
+Pat m, 3
+Hole m, 0, 69.850, 1.0, False
+Pat m, 3
+Done m, "AvBay_Coupler", 0.9, 170, 130, 90
+' Switch_Band
+Set m = NP()
+Rev m, "L 27.1500 0.0000 28.7020 0.0000 28.7020 25.4000 27.1500 25.4000 27.1500 0.0000"
+Hole m, 0, 12.700, 1.0, False
+Pat m, 3
+Done m, "Switch_Band", 0.9, 25, 25, 28
+' AvBay_Lid
+Set m = NP()
+Rev m, "L 0.0000 0.0000 27.1000 0.0000 27.1000 3.0000 25.6500 3.0000 25.6500 6.0000 0.0000 6.0000 0.0000 0.0000"
+HoleY m, 0, 2.5
+HoleY m, 19.0, 2.55
+HoleY m, -19.0, 2.55
+Done m, "AvBay_Lid", 0.65, 205, 170, 120
+' AvBay_Rod_10-24
+Set m = NP()
+Rev m, "L 0.0000 0.0000 2.4000 0.0000 2.4000 3.9500 4.7000 3.9500 4.7000 7.1500 2.4000 7.1500 2.4000 152.8500 4.7000 152.8500 4.7000 156.0500 2.4000 156.0500 2.4000 160.0000 0.0000 160.0000 0.0000 0.0000"
+Done m, "AvBay_Rod_10-24", 7.85, 150, 155, 160
+' Eyebolt_10-24
+Set m = NP()
+Rev m, "L 0.0000 -2.0000 2.4000 -2.0000 2.4000 6.0000 4.7000 6.0000 4.7000 9.2000 2.4000 9.2000 2.4000 12.0000 0.0000 12.0000 0.0000 -2.0000"
+Tor m, -10, 7.5, 2
+Done m, "Eyebolt_10-24", 7.85, 150, 155, 160
+' AvBay_Sled_F370
+Set m = NP()
+Prism m, "L -19.0000 0.0000 19.0000 0.0000 19.0000 110.0000 -19.0000 110.0000 -19.0000 0.0000", 3
+CylY m, 19.0, 4.6, 110.0
+CylY m, -19.0, 4.6, 110.0
+HoleY m, 19.0, 2.6
+HoleY m, -19.0, 2.6
+Done m, "AvBay_Sled_F370", 1.05, 60, 62, 66
+' Altimeter_BlueJay
+Set m = NP()
+Prism m, "L -8.2500 0.0000 8.2500 0.0000 8.2500 36.8000 -8.2500 36.8000 -8.2500 0.0000", 1.6
+Prism m, "L -6.0000 9.0000 6.0000 9.0000 6.0000 29.0000 -6.0000 29.0000 -6.0000 9.0000", 5
+Done m, "Altimeter_BlueJay", -4.7, 20, 60, 130
+' Battery_LiPo_400mAh
+Set m = NP()
+Prism m, "L -12.5000 0.0000 12.5000 0.0000 12.5000 35.0000 -12.5000 35.0000 -12.5000 0.0000", 5.5
+Done m, "Battery_LiPo_400mAh", -9.5, 170, 175, 185
+' Parachute_36in_packed
+Set m = NP()
+Rev m, "L 0.0000 0.0000 18.0000 0.0000 23.0000 6.0000 23.0000 104.0000 18.0000 110.0000 0.0000 110.0000 0.0000 0.0000"
+Done m, "Parachute_36in_packed", -110, 200, 30, 40
+' Shock_Cord_15ft_packed
+Set m = NP()
+Rev m, "L 6.0000 0.0000 16.0000 0.0000 20.0000 4.0000 20.0000 26.0000 16.0000 30.0000 6.0000 30.0000 6.0000 0.0000"
+Done m, "Shock_Cord_15ft_packed", -18, 215, 190, 90
+' Booster_Tube_LOC54
+Set m = NP()
+Rev m, "L 27.1780 0.0000 28.7020 0.0000 28.7020 355.6000 27.1780 355.6000 27.1780 0.0000"
+HoleX m, 22.000, 2.2
+Hole m, 0, 260.600, 1.5, False
+Done m, "Booster_Tube_LOC54", 0.9, 240, 240, 240
+' Motor_Tube_38
+Set m = NP()
+Rev m, "L 19.3675 0.0000 20.6375 0.0000 20.6375 279.4000 19.3675 279.4000 19.3675 0.0000"
+Done m, "Motor_Tube_38", 0.9, 170, 130, 90
+' Centering_Ring_fwd
+Set m = NP()
+Rev m, "L 20.7375 0.0000 27.1280 0.0000 27.1280 6.3500 20.7375 6.3500 20.7375 0.0000"
+Done m, "Centering_Ring_fwd", 0.65, 205, 170, 120
+' Fin_Can_F370
+Set m = NP()
+Rev m, "L 26.3020 0.0000 28.7020 0.0000 28.7020 185.0000 26.3020 185.0000 26.3020 0.0000"
+Rev m, "L 24.6000 179.0000 27.0000 179.0000 27.0000 230.0000 24.6000 230.0000 24.6000 179.0000"
+Rev m, "L 20.8000 0.0000 27.5020 0.0000 27.5020 5.0000 20.8000 5.0000 20.8000 0.0000"
+Rev m, "L 20.8000 90.0000 27.5020 90.0000 27.5020 95.0000 20.8000 95.0000 20.8000 90.0000"
+Rev m, "L 20.8000 179.0000 27.5020 179.0000 27.5020 185.0000 20.8000 185.0000 20.8000 179.0000"
+Prism m, "L 21.2000 170.0000 28.7120 170.0000 104.7020 66.0000 104.7020 4.0000 28.7120 10.0000 21.2000 10.0000 21.2000 170.0000", 4.0
+Pat m, 3
+Edges m, 29.202, 1.90
+Prism m, "L -25.8000 201.0000 -21.2000 201.0000 -21.2000 213.0000 -25.8000 213.0000 -25.8000 201.0000", 11
+HoleX m, 207.000, 2.8
+Prism m, "L -27.5020 16.0000 -21.2000 16.0000 -21.2000 28.0000 -27.5020 28.0000 -27.5020 16.0000", 11
+HoleX m, 22.000, 2.8
+Done m, "Fin_Can_F370", 1.05, 235, 95, 20
+' Motor_AeroTech_H100W_DMS
+Set m = NP()
+Rev m, "L 0.0000 24.0000 3.2000 24.0000 5.5700 0.0000 19.0000 0.0000 20.5000 0.0000 20.5000 5.9000 19.0000 5.9000 19.0000 153.1000 6.0000 153.1000 6.0000 139.1000 0.0000 139.1000 0.0000 24.0000"
+Done m, "Motor_AeroTech_H100W_DMS", -261, 60, 60, 65
+' Retainer_AeroPack_RA38P
+Set m = NP()
+Rev m, "L 17.5000 0.0000 24.5000 0.0000 24.5000 18.4000 20.7500 18.4000 20.7500 2.5000 17.5000 2.5000 17.5000 0.0000"
+Done m, "Retainer_AeroPack_RA38P", 2.7, 35, 35, 38
+' Rail_Button_1010
+Set m = NP()
+Rev m, "L 0.0000 0.0000 5.5000 0.0000 5.5000 2.4000 3.1500 2.4000 3.1500 5.8000 5.5000 5.8000 5.5000 8.6000 0.0000 8.6000 0.0000 0.0000"
+Done m, "Rail_Button_1010", 1.4, 25, 25, 28
+LG "parts done"
+Exit Sub
+fail:
+LG "ERROR " & Err.Number & " " & Err.Description
+End Sub

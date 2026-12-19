@@ -1,0 +1,65 @@
+{
+ "name": "L1 rocket",
+ "rev": "A",
+ "units": "mm, g, N, s; x measured aft from the nose tip",
+ "D": 57.404,
+ "tube_ID": 54.356,
+ "nose": {
+  "L": 287.0,
+  "shape": "von Karman (LD-Haack)",
+  "wall": 2.4,
+  "shoulder_L": 60.0,
+  "shoulder_OD": 54.0
+ },
+ "payload_L": 254.0,
+ "band_L": 25.4,
+ "booster_L": 355.6,
+ "coupler": {
+  "L": 139.7,
+  "OD": 54.2,
+  "ID": 51.6
+ },
+ "fincan": {
+  "L": 185.0,
+  "shoulder_L": 45.0,
+  "shoulder_OD": 54.0,
+  "wall": 2.4,
+  "bore": 41.6
+ },
+ "mmt": {
+  "L": 279.4,
+  "OD": 41.275,
+  "ID": 38.735,
+  "aft_overhang": 10.0
+ },
+ "fin": {
+  "n": 3,
+  "root": 160.0,
+  "tip": 62.0,
+  "span": 76.0,
+  "sweep": 104.0,
+  "t": 4.0,
+  "x_from_can_fwd": 15.0
+ },
+ "motor": "H100W",
+ "motor_L": 153.1,
+ "motor_aft_overhang": 6.0,
+ "chute": {
+  "D_in": 36,
+  "spill_mm": 106,
+  "Cd": 0.8
+ },
+ "rail": {
+  "L_m": 1.83,
+  "deg": 3
+ },
+ "site": {
+  "elev_m": 120,
+  "T_C": 15
+ },
+ "finish_um": 60,
+ "rail_button_x": [
+  900.0,
+  1085.0
+ ]
+}

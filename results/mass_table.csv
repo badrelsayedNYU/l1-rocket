@@ -1,0 +1,26 @@
+item,mass_g,x_mm,len_mm
+"Nose_Cone_F370",106.903,213.621,230
+"Payload_Tube_LOC54",61.047,413.996,254
+"AvBay_Coupler",27.108,553.761,150
+"Switch_Band",6.212,553.7,20
+"AvBay_Lid",8.294,623.635,20
+"AvBay_Lid",8.294,483.765,20
+"AvBay_Rod_10-24",25.305,553.7,150
+"AvBay_Rod_10-24",25.305,553.7,150
+"Eyebolt_10-24",7.788,629.96,20
+"Eyebolt_10-24",7.788,477.44,20
+"AvBay_Sled_F370",20.487,553.7,110
+"Altimeter_BlueJay",4.7,553.426,20
+"Battery_LiPo_400mAh",9.5,553.7,20
+"Parachute_36in_packed",110,701.55,110
+"Shock_Cord_15ft_packed",18,774.55,20
+"Booster_Tube_LOC54",85.593,744.171,355.6
+"Motor_Tube_38",40.136,977.3,279.4
+"Centering_Ring_fwd",3.966,852.775,20
+"Fin_Can_F370",228.397,1016.977,200
+"Retainer_AeroPack_RA38P",29.12,1117.22,20
+"Rail_Button_1010",0.84,900,20
+"Rail_Button_1010",0.84,1085,20
+"Epoxy (allowance)",35,980,200
+"Primer and paint (allowance)",35,600,1100
+"Screws, inserts, rivets, wire (allowance)",15,700,600

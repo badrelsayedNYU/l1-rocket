@@ -1,0 +1,120 @@
+"""Writes parts.swb (every part), asm.swb and the placement list from design.json. Part origin = axis at the part's aft end, Y toward the nose."""
+import json, math, csv
+from pathlib import Path
+R = Path(__file__).resolve().parent.parent
+W = str(R).replace('/', '\\')
+d = json.load(open(R/'design.json'))
+D, ID, N, F, C, K, M = d['D'], d['tube_ID'], d['nose'], d['fincan'], d['fin'], d['coupler'], d['mmt']
+r = D/2; ri = ID/2
+x_pay = N['L']; x_band = x_pay+d['payload_L']; x_boo = x_band+d['band_L']; x_can = x_boo+d['booster_L']; x_aft = x_can+F['L']
+LT = x_aft+M['aft_overhang']          # assembly Y = LT - x, so Y = 0 is the motor tube's aft end
+x_cpl = (x_band+x_boo)/2              # coupler centre
+RIV, VENT, ROD, RODX = 2.0, 1.0, 2.6, 19.0
+
+out = []; place = []
+ABS, CARD, PLY, STEEL, ALU = 1.05, 0.90, 0.65, 7.85, 2.70      # g/cc; cardboard and plywood are assumed until weighed
+COL = {'abs': (235, 95, 20), 'tube': (240, 240, 240), 'kraft': (170, 130, 90), 'ply': (205, 170, 120), 'steel': (150, 155, 160), 'alu': (35, 35, 38),
+       'motor': (60, 60, 65), 'chute': (200, 30, 40), 'cord': (215, 190, 90), 'pcb': (20, 60, 130), 'batt': (170, 175, 185), 'band': (25, 25, 28), 'sled': (60, 62, 66)}
+
+def seg(kind, pts): return kind + ' ' + ' '.join(f'{v:.4f}' for p in pts for v in p)
+def rev(pts): return f'Rev m, "{seg("L", pts+[pts[0]])}"'
+def tube(ro, rin, y0, y1): return rev([(rin, y0), (ro, y0), (ro, y1), (rin, y1)])
+def part(name, body, rho, col, x_aft_end, rot=None, xz=(0, 0), mass=None, n=None):
+    out.append(f"' {name}\nSet m = NP()\n" + '\n'.join(body) + f'\nDone m, "{name}", {rho if mass is None else -mass}, {COL[col][0]}, {COL[col][1]}, {COL[col][2]}')
+    put(name, x_aft_end, rot, xz)
+def put(name, x, rot=None, xz=(0, 0)):
+    place.append([f'{W}\\parts\\{name}.SLDPRT', xz[0], round(LT-x, 4), xz[1]] + (rot or [1,0,0,0,1,0,0,0,1]))
+holes3 = lambda y, rad: [f'Hole m, 0, {y:.3f}, {rad}, False', 'Pat m, 3']
+
+# nose cone: von Karman outer profile, inner surface offset by the wall, open shoulder
+def vk(x): t = math.acos(1-2*x/N['L']); return r*math.sqrt(max(t-math.sin(2*t)/2, 0)/math.pi)
+n = 60; xs = [N['L']*(1-math.cos(math.pi/2*i/n)) for i in range(n+1)]; op = [(vk(x), x) for x in xs]
+ip = []
+for i in range(1, n):
+    tx, ty = op[i+1][0]-op[i-1][0], op[i+1][1]-op[i-1][1]; q = math.hypot(tx, ty)
+    a, b = op[i][0]-N['wall']*ty/q, op[i][1]+N['wall']*tx/q
+    if a > 2.0: ip.append((a, b))
+Ln = N['L']+N['shoulder_L']; Y = lambda x: Ln-x
+rs = N['shoulder_OD']/2; rsi = rs-N['wall']
+o = [(a, Y(b)) for a, b in op]; inn = [(a, Y(b)) for a, b in ip if b < N['L']-8]
+sk = '|'.join([seg('S', o), seg('L', [o[-1], (rs, N['shoulder_L']), (rs, 0), (rsi, 0), (rsi, N['shoulder_L']+4), inn[-1]]), seg('S', inn[::-1]), seg('L', [inn[0], (0, inn[0][1]), o[0]])])
+part('Nose_Cone_F370', [f'Rev m, "{sk}"'] + holes3(30, RIV), ABS, 'abs', Ln)
+x_riv1 = Ln-30                                                         # rivets through the nose shoulder
+x_riv2 = x_band-25                                                     # rivets holding the av-bay in the payload tube
+P = d['payload_L']
+part('Payload_Tube_LOC54', [tube(r, ri, 0, P)] + holes3(x_band-x_riv1, RIV) + holes3(x_band-x_riv2, RIV) + [f'Hole m, 0, {P/2:.3f}, 1.5, False'], CARD, 'tube', x_band)
+h = K['L']
+part('AvBay_Coupler', [tube(K['OD']/2, K['ID']/2, 0, h)] + holes3(x_cpl+h/2-x_riv2, RIV) + holes3(h/2, VENT), CARD, 'kraft', x_cpl+h/2)
+part('Switch_Band', [tube(r, K['OD']/2+.05, 0, d['band_L'])] + holes3(d['band_L']/2, VENT), CARD, 'band', x_boo)
+# lids: plug faces the bay (+Y); the forward one is the same part turned over
+lid = [rev([(0, 0), (K['OD']/2, 0), (K['OD']/2, 3), (K['ID']/2-.15, 3), (K['ID']/2-.15, 6), (0, 6)])] + [f'HoleY m, {x}, {a}' for x, a in ((0, 2.5), (RODX, 2.55), (-RODX, 2.55))]
+FLIP = [1,0,0, 0,-1,0, 0,0,-1]
+part('AvBay_Lid', lid, PLY, 'ply', x_cpl+h/2+3); put('AvBay_Lid', x_cpl-h/2-3, FLIP)
+# rods with nuts, 160 mm
+lr, ny = 160.0, (160-h)/2-3
+rod = [rev([(0, 0), (2.4, 0), (2.4, ny-3.2), (4.7, ny-3.2), (4.7, ny), (2.4, ny), (2.4, lr-ny), (4.7, lr-ny), (4.7, lr-ny+3.2), (2.4, lr-ny+3.2), (2.4, lr), (0, lr)])]
+for s in (1, -1):
+    if s == 1: part('AvBay_Rod_10-24', rod, STEEL, 'steel', x_cpl+lr/2, xz=(RODX, 0))
+    else: put('AvBay_Rod_10-24', x_cpl+lr/2, xz=(-RODX, 0))
+# eyebolt: ring below the lid, shank up through it with a nut inside the bay
+eb = [rev([(0, -2), (2.4, -2), (2.4, 6), (4.7, 6), (4.7, 9.2), (2.4, 9.2), (2.4, 12), (0, 12)]), 'Tor m, -10, 7.5, 2']
+part('Eyebolt_10-24', eb, STEEL, 'steel', x_cpl+h/2, xz=(0, 0)); place[-1][2] = round(LT-(x_cpl+h/2+3), 4)
+put('Eyebolt_10-24', x_cpl-h/2-3, FLIP)
+ls = 110.0
+part('AvBay_Sled_F370', [f'Prism m, "{seg("L", [(-RODX,0),(RODX,0),(RODX,ls),(-RODX,ls),(-RODX,0)])}", 3', f'CylY m, {RODX}, 4.6, {ls}', f'CylY m, {-RODX}, 4.6, {ls}',
+     f'HoleY m, {RODX}, {ROD}', f'HoleY m, {-RODX}, {ROD}'], ABS, 'sled', x_cpl+ls/2)
+box = lambda w, l, y=0: seg('L', [(-w/2,y),(w/2,y),(w/2,y+l),(-w/2,y+l),(-w/2,y)])
+part('Altimeter_BlueJay', [f'Prism m, "{box(16.5,36.8)}", 1.6', f'Prism m, "{box(12,20,9)}", 5'], 1, 'pcb', x_cpl+18.4, xz=(0, 4.1), mass=4.7)
+part('Battery_LiPo_400mAh', [f'Prism m, "{box(25,35)}", 5.5'], 1, 'batt', x_cpl+17.5, xz=(0, -4.35), mass=9.5)
+# recovery gear, packed
+x_ch = x_cpl+h/2+3+20
+part('Parachute_36in_packed', [rev([(0, 0), (18, 0), (23, 6), (23, 104), (18, 110), (0, 110)])], 1, 'chute', x_ch+110, mass=79+15+16)
+part('Shock_Cord_15ft_packed', [rev([(6, 0), (16, 0), (20, 4), (20, 26), (16, 30), (6, 30)])], 1, 'cord', x_ch+110+33, mass=18)
+B = d['booster_L']; b1, b2 = d['rail_button_x']
+part('Booster_Tube_LOC54', [tube(r, ri, 0, B), f'HoleX m, {x_can-b1:.3f}, 2.2', f'Hole m, 0, {B-95:.3f}, 1.5, False'], CARD, 'tube', x_can)
+x_mf = LT-M['L']                                                        # motor tube front face
+part('Motor_Tube_38', [tube(M['OD']/2, M['ID']/2, 0, M['L'])], CARD, 'kraft', LT)
+part('Centering_Ring_fwd', [tube(ri-.05, M['OD']/2+.1, 0, 6.35)], PLY, 'ply', x_mf+12+6.35)
+# fin can
+w, sh, Lc, bore = F['wall'], F['shoulder_L'], F['L'], F['bore']/2
+so = F['shoulder_OD']/2
+body = [tube(r, r-w, 0, Lc), rev([(so-w, Lc-6), (so, Lc-6), (so, Lc+sh), (so-w, Lc+sh)])]
+for y0, y1, ro in ((0, 5, r-w/2), (Lc/2-2.5, Lc/2+2.5, r-w/2), (Lc-6, Lc, r-w/2)): body.append(tube(ro, bore, y0, y1))
+yl = Lc-C['x_from_can_fwd']                                             # fin root leading edge, local Y
+fin = [(bore+.4, yl), (r+0.01, yl), (r+C['span'], yl-C['sweep']), (r+C['span'], yl-C['sweep']-C['tip']), (r+0.01, yl-C['root']), (bore+.4, yl-C['root'])]
+body += [f'Prism m, "{seg("L", fin+[fin[0]])}", {C["t"]}', 'Pat m, 3', f'Edges m, {r+0.5:.3f}, {C["t"]/2-.1:.2f}']
+for xb in (b1, b2):
+    y = x_aft-xb; rr = (so if xb < x_can else r)-1.2
+    body += [f'Prism m, "{seg("L", [(-rr,y-6),(-21.2,y-6),(-21.2,y+6),(-rr,y+6),(-rr,y-6)])}", 11', f'HoleX m, {y:.3f}, 2.8']
+part('Fin_Can_F370', body, ABS, 'abs', x_aft)
+# motor (AeroTech H100W DMS envelope) and retainer (Aero Pack RA38P envelope)
+Lm, ov = d['motor_L'], d['motor_aft_overhang']
+part('Motor_AeroTech_H100W_DMS', [rev([(0, 24), (3.2, 24), (5.57, 0), (19, 0), (20.5, 0), (20.5, ov-.1), (19, ov-.1), (19, Lm), (6, Lm), (6, Lm-14), (0, Lm-14)])], 1, 'motor', LT+ov, mass=261)
+part('Retainer_AeroPack_RA38P', [rev([(17.5, 0), (24.5, 0), (24.5, 18.4), (20.75, 18.4), (20.75, 2.5), (17.5, 2.5)])], ALU, 'alu', LT+ov+.2+2.5)
+# rail buttons stand on the tube at -X
+part('Rail_Button_1010', [rev([(0, 0), (5.5, 0), (5.5, 2.4), (3.15, 2.4), (3.15, 5.8), (5.5, 5.8), (5.5, 8.6), (0, 8.6)])], 1.4, 'band', b1, rot=[0,1,0, -1,0,0, 0,0,1], xz=(-r-.15, 0))
+put('Rail_Button_1010', b2, [0,1,0, -1,0,0, 0,0,1], (-r-.15, 0))
+
+LIB = open(R/'macros'/'lib.bas').read().replace('@W@', W)
+def wrap(l):                                                              # VBA lines stop at 1023 characters
+    if len(l) < 900: return l
+    q = l.split('"'); w_ = q[1]; ch = [w_[i:i+800] for i in range(0, len(w_), 800)]
+    return q[0] + ' & _\n'.join(f'"{c}"' for c in ch) + q[2]
+body = '\n'.join(wrap(l) for l in '\n'.join(out).split('\n'))
+open(R/'macros'/'parts.swb', 'w', newline='\r\n', encoding='ascii').write(LIB + '\nSub main()\nOn Error GoTo fail\nSet sw = Application.SldWorks\nDim m As Object\nsw.CloseDoc "Rocket_L1.SLDASM"\n' + body + '\nLG "parts done"\nExit Sub\nfail:\nLG "ERROR " & Err.Number & " " & Err.Description\nEnd Sub\n')
+with open(R/'out'/'place.csv', 'w', newline='') as f: csv.writer(f).writerows(place)
+json.dump({'LT': LT, 'x_aft': x_aft, 'x_cpl': x_cpl, 'x_can': x_can}, open(R/'out'/'stations.json', 'w'))
+print(len(place), 'components, length', LT+ov+2.7)
+asm = LIB + open(R/'macros'/'asm.bas').read()
+sw_ = lambda f, call: open(R/'macros'/f, 'w', newline='\r\n', encoding='ascii').write(asm.replace('@CALL@', call))
+sw_('asm.swb', 'Build "place.csv", "Rocket_L1", True')
+sw_('asm_exploded.swb', 'Build "place_exploded.csv", "Rocket_L1_exploded", False')
+# exploded layout: slide each part along the axis by a hand-picked distance (mm, + = toward the nose)
+MOVE = {'Nose_Cone_F370': 702, 'Payload_Tube_LOC54': 626, 'Eyebolt_10-24-2': 531, 'AvBay_Lid-2': 507, 'AvBay_Rod_10-24': 480, 'AvBay_Sled_F370': 480, 'Altimeter_BlueJay': 480,
+        'Battery_LiPo_400mAh': 480, 'Switch_Band': 314, 'AvBay_Coupler': 314, 'AvBay_Lid-1': 295, 'Eyebolt_10-24-1': 281, 'Parachute_36in_packed': 262, 'Shock_Cord_15ft_packed': 245,
+        'Booster_Tube_LOC54': 0, 'Centering_Ring_fwd': -108, 'Motor_Tube_38': -108, 'Fin_Can_F370': -108, 'Motor_AeroTech_H100W_DMS': -175, 'Retainer_AeroPack_RA38P': -205, 'Rail_Button_1010-1': 0, 'Rail_Button_1010-2': -108}
+seen = {}; ex = []
+for p_ in place:
+    nm = p_[0].split('\\')[-1][:-7]; seen[nm] = seen.get(nm, 0)+1
+    q_ = list(p_); q_[2] += MOVE.get(nm, MOVE.get(f'{nm}-{seen[nm]}')); ex.append(q_)
+with open(R/'out'/'place_exploded.csv', 'w', newline='') as f: csv.writer(f).writerows(ex)

@@ -1,0 +1,103 @@
+"""Draws every chart in ../figures from the CSVs in ../results, ../ansys and ../fluent."""
+import csv, json, os, sys
+import numpy as np, matplotlib.pyplot as plt, matplotlib.tri as mtri
+from scipy.integrate import solve_ivp
+from scipy.optimize import brentq
+H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); import house_style as hs
+R = os.path.dirname(H); O = hs.OKABE_ITO; d = json.load(open(f'{R}/design.json')); hs.use('web')
+BOX = dict(fc='white', ec='none', pad=1.5)
+
+def table(p):
+    with open(f'{R}/{p}') as f: rows = list(csv.DictReader(f))
+    out = {}
+    for k in rows[0]:
+        v = [r[k] for r in rows]
+        try: out[k] = np.array(v, float)
+        except ValueError: out[k] = np.array(v)
+    return out
+out = lambda fig, n: hs.save(fig, f'{R}/figures/{n}')
+
+def outline(ax):
+    D, L, f = d['D']/2, d['nose']['L'], d['fin']; x = np.linspace(0, L, 200); t = np.arccos(1-2*x/L); r = D*np.sqrt(np.maximum(t-np.sin(2*t)/2, 0)/np.pi)
+    x0 = L+d['payload_L']+d['band_L']+d['booster_L']; e = x0+d['fincan']['L']; xf = x0+f['x_from_can_fwd']
+    X = np.r_[x, e]; Y = np.r_[r, D]; ax.fill(np.r_[X, X[::-1]], np.r_[Y, -Y[::-1]], fc='#EDEDED', ec='black', lw=.9, zorder=2)
+    for s, k in ((1, 1), (-1, .5)):      # side view: one fin in the page, two at 60 degrees behind it
+        ax.fill([xf, xf+f['sweep'], xf+f['sweep']+f['tip'], xf+f['root']], np.array([D*(k if k < 1 else 1), k*(D+f['span']), k*(D+f['span']), D*(k if k < 1 else 1)])*s, fc='#F3C9A0', ec='black', lw=.9, zorder=3)
+    for q in (L, L+d['payload_L'], L+d['payload_L']+d['band_L'], x0): ax.plot([q, q], [-D, D], 'k', lw=.6, zorder=3)
+
+m = table('results/motors.csv'); i = list(m['motor']).index('H100W'); g = lambda k: float(m[k][i])
+fig, ax = plt.subplots(figsize=(7, 2.5)); outline(ax)
+for x, n, c, mk, y in ((g('CG_liftoff_mm'), f"CG at liftoff {g('CG_liftoff_mm'):.0f} mm", O['blue'], 'o', 72), (g('CG_burnout_mm'), f"CG at burnout {g('CG_burnout_mm'):.0f} mm", O['green'], 's', -72), (g('CP_mm'), f"CP {g('CP_mm'):.0f} mm", O['vermillion'], 'D', 72)):
+    ax.plot(x, 0, mk, color=c, ms=7, mec='black', zorder=6); ax.plot([x, x], [0, y*.82], color=c, lw=1, zorder=5)
+    ax.text(x+(6 if 'CP' in n else -6), y, n, ha='left' if 'CP' in n else 'right', va='center', color=c, fontweight='bold', zorder=7) if 'CP' not in n else ax.text(x-25, 98, n, ha='center', va='center', color=c, fontweight='bold', zorder=7)
+ax.set(aspect='equal', xlim=(-25, 1150), ylim=(-120, 122), xlabel='Distance from the nose tip, mm', ylabel='Height, mm'); ax.grid(False)
+out(fig, 'stability')
+
+f = table('results/flight_H100W.csv'); tb = 2.35
+fig, ax = plt.subplots(1, 2, figsize=(7, 2.9))
+ax[0].plot(f['t_s'], f['z_m'], color=O['blue']); ax[0].set(xlabel='Time, s', ylabel='Altitude above the pad, m', ylim=(0, 1000))
+ax[0].annotate(f"apogee {g('apogee_m'):.0f} m ({g('apogee_ft'):.0f} ft)\nat {f['t_s'][-1]:.1f} s", (f['t_s'][-1], f['z_m'][-1]), (12.4, 380), ha='right', bbox=BOX, arrowprops=dict(arrowstyle='-', lw=.7))
+k = f['V_m_s'].argmax(); ax[1].plot(f['t_s'], f['V_m_s'], color=O['vermillion']); ax[1].set(xlabel='Time, s', ylabel='Speed, m/s', ylim=(0, 190))
+ax[1].annotate(f"{g('Vmax_m_s'):.0f} m/s, Mach {g('Mach_max'):.2f}", (f['t_s'][k], f['V_m_s'][k]), (5, 168), va='center', bbox=BOX, arrowprops=dict(arrowstyle='-', lw=.7))
+out(fig, 'flight')
+
+w = table('results/wind.csv'); fig, ax = plt.subplots(1, 2, figsize=(7, 2.8))
+ax[0].plot(w['wind_m_s'], w['x_landing_m'], '-o', color=O['blue'], label='landing'); ax[0].plot(w['wind_m_s'], w['x_apogee_m'], '--s', color=O['orange'], label='apogee'); ax[0].legend(loc='upper left')
+ax[0].set(xlabel='Wind, m/s', ylabel='Distance downwind of the pad, m')
+ax[1].plot(w['wind_m_s'], w['AoA_rail_exit_deg'], '-o', color=O['green']); ax[1].set(xlabel='Wind, m/s', ylabel='Angle of attack at rail exit, deg'); out(fig, 'wind')
+
+c = table('results/drag.csv'); fig, ax = plt.subplots(figsize=(5, 3.1))
+ax.plot(c['M'], c['CDoff'], '-', color=O['blue']); ax.plot(c['M'], c['CDon'], '--', color=O['vermillion']); ax.axvline(g('Mach_max'), color=hs.GREY, lw=.8, ls=':')
+ax.text(.12, .645, 'coasting', color=O['blue'], bbox=BOX); ax.text(.12, .548, 'motor burning', color=O['vermillion'], bbox=BOX); ax.text(g('Mach_max')+.01, .75, f"H100W peak, M = {g('Mach_max'):.2f}", bbox=BOX)
+ax.set(xlabel='Mach number', ylabel='Drag coefficient on body area (dimensionless)', xlim=(0, .85), ylim=(.5, .8)); out(fig, 'drag')
+
+t = table('results/flutter_tn4197.csv'); s = table('ansys/section_flutter.csv'); j = s['clamp'] == 'web_f'
+fig, ax = plt.subplots(figsize=(5.4, 3.3)); ax.plot(t['t_mm'], t['V_flutter_m_s'], color=O['blue']); ax.text(5.05, 440, 'NACA TN 4197', color=O['blue'], bbox=BOX)
+lo = min(s['V_flutter_m_s'][j].min(), s['V_divergence_m_s'][j].min()); ax.plot(d['fin']['t'], lo, 'D', color=O['vermillion'], mec='black', ms=6, zorder=5)
+ax.annotate(f'Ansys modes + Theodorsen\n{lo:.0f} m/s at 4 mm', (d['fin']['t'], lo), (2.55, 530), bbox=BOX, arrowprops=dict(arrowstyle='-', lw=.7))
+for v, n, st in ((g('Vmax_m_s'), 'H100W top speed', '--'), (m['Vmax_m_s'].max(), 'I140W top speed', ':')): ax.axhline(v, color=O['black'], ls=st); ax.text(5.95, v+9, f'{n}, {v:.0f} m/s', ha='right', bbox=dict(BOX, pad=.5))
+ax.set(xlabel='Fin thickness, mm', ylabel='Speed, m/s', xlim=(2.5, 6), ylim=(0, 720)); out(fig, 'flutter')
+
+q = table('ansys/fin_modes.csv'); fr = [q[f'f{n}_Hz'][1] for n in (1, 2, 3)]; fig, ax = plt.subplots(1, 3, figsize=(7, 2.5), sharey=True)
+for n in range(3):
+    z = np.loadtxt(f'{R}/ansys/mode{n+1}.csv', delimiter=','); x, y, u = z[:, 1], z[:, 2], z[:, 3]; u = u/np.abs(u).max()*np.sign(u[np.abs(u).argmax()])
+    T = mtri.Triangulation(x, y); cs = ax[n].tricontourf(T, u, np.linspace(-1, 1, 21), cmap=hs.CMAP_DIVERGING); T2 = mtri.Triangulation(x, y, T.triangles); T2.set_mask((y[T.triangles].mean(1) < 36) | mtri.TriAnalyzer(T).get_flat_tri_mask(.02)); ax[n].tricontour(T2, u, [0], colors='black', linewidths=.7)
+    ax[n].set(aspect='equal', xlabel='Chordwise, mm'); ax[n].set_title(f'Mode {n+1}, {fr[n]:.0f} Hz'); ax[n].grid(False)
+ax[0].set_ylabel('From body axis, mm'); fig.colorbar(cs, ax=ax, label='Out-of-plane motion\n(dimensionless)', shrink=.8, ticks=[-1, 0, 1]); out(fig, 'fin_modes')
+
+def cone(M1, half, gm=1.4):
+    """Taylor-Maccoll surface pressure coefficient for a cone of given half angle (rad)."""
+    def shoot(b, full=False):
+        Mn = M1*np.sin(b); de = np.arctan(2/np.tan(b)*(Mn**2-1)/(M1**2*(gm+np.cos(2*b))+2)); M2 = np.sqrt((1+.2*Mn**2)/(gm*Mn**2-.2))/np.sin(b-de)
+        V = (2/(.4*M2**2)+1)**-.5
+        def rhs(th, y):
+            a = (gm-1)/2*(1-y[0]**2-y[1]**2); return [y[1], (y[1]**2*y[0]-a*(2*y[0]+y[1]/np.tan(th)))/(a-y[1]**2)]
+        hit = lambda th, y: y[1]; hit.terminal = True
+        s = solve_ivp(rhs, (b, 1e-3), [V*np.cos(b-de), -V*np.sin(b-de)], events=hit, rtol=1e-9, atol=1e-11)
+        if not full: return s.t[-1]-half
+        Vc = s.y[0, -1]; Mc = np.sqrt(2/(.4*(1/Vc**2-1))); p2 = 1+2*gm/(gm+1)*(Mn**2-1); p = p2*((1+.2*M2**2)/(1+.2*Mc**2))**3.5; return (p-1)/(.5*gm*M1**2)
+    b = brentq(shoot, np.arcsin(1/M1)+1e-5, 1.1); return shoot(b, True)
+assert abs(cone(2, np.radians(10))-.104) < .004        # about 0.104 in the NACA 1135 cone charts
+
+if os.path.exists(f'{R}/fluent/nose_cd.csv'):
+    r = [x for x in csv.reader(open(f'{R}/fluent/nose_cd.csv'))]; fig, ax = plt.subplots(1, 2, figsize=(7, 3.1)); half = np.arctan(d['D']/2/d['nose']['L'])
+    for n, lab, cc, st in (('vk', 'von Karman (this rocket)', O['blue'], '-o'), ('ogive', 'tangent ogive', O['orange'], '--s'), ('cone', 'cone', O['green'], '-.^')):
+        a = np.array(sorted([float(v) for v in x[1:5]] for x in r if x[0] == n))
+        if len(a): ax[0].plot(a[:, 0], a[:, 1], st, color=cc, label=lab); ax[1].plot(a[:, 0], a[:, 3], st, color=cc)
+    Mx = np.linspace(1.15, 2, 18); ax[0].plot(Mx, [cone(v, half) for v in Mx], color='black', lw=1.6, alpha=.55, label='cone, exact (Taylor-Maccoll)')
+    ax[0].legend(loc='upper left', fontsize=7.5); ax[0].set(xlabel='Mach number', ylabel='Pressure drag coefficient (dimensionless)', ylim=(-.01, .16)); ax[1].set(xlabel='Mach number', ylabel='Pressure + friction (dimensionless)', ylim=(0, .18)); out(fig, 'nose_drag')
+
+if os.path.exists(f'{R}/results/mach_vk_1.2.csv'):
+    fig, ax = plt.subplots(2, 1, figsize=(7, 5.0), sharex=True); t = np.linspace(0, np.pi, 200); L = d['nose']['L']; xn = L/2*(1-np.cos(t)); yn = d['D']/2*np.sqrt(np.maximum(t-np.sin(2*t)/2, 0)/np.pi)
+    for a, mm in zip(ax, (0.5, 1.2)):
+        x, y, M = np.loadtxt(f'{R}/results/mach_vk_{mm}.csv', delimiter=',').T; x, y = x*1e3, y*1e3; col = np.unique(x.round(4), return_inverse=True)[1]; n = np.bincount(col).min()     # the mesh is columns of constant x
+        G = np.array([np.where(col == c)[0][np.argsort(y[col == c])][:n] for c in range(col.max()+1)]); X, Y, M = x[G], y[G], M[G]
+        if mm < 1: cm, nm = hs.cmap(), plt.Normalize(.45, .55); lv = np.linspace(.45, .55, 41)
+        else: cm, nm = hs.mach_split(1.4, 1.2, vmin=.8); lv = np.linspace(.8, 1.4, 61)
+        cs = a.contourf(X, Y, M, lv, cmap=cm, norm=nm, extend="both")
+        if mm > 1:
+            a.contour(X, Y, M, [1], colors=hs.KEY_LINE, linewidths=1.2).set(path_effects=hs.key_line()); a.annotate('M = 1, at the edge of the\nboundary layer', (420, 30), (420, 85), ha='center', bbox=BOX, arrowprops=dict(arrowstyle='-', lw=.7), zorder=6)
+        a.fill_between(np.r_[xn, 900], np.r_[yn, d['D']/2], color='#DDDDDD', ec='black', lw=.8, zorder=4)
+        a.set(aspect='equal', xlim=(-100, 500), ylim=(0, 200), ylabel='Radius, mm'); a.grid(False); a.set_title(f'Free stream Mach {mm}')
+        fig.colorbar(cs, ax=a, label='Mach number', shrink=.85, ticks=[.45, .5, .55] if mm < 1 else [.8, 1, 1.2, 1.4])
+    ax[1].set_xlabel('Distance from the nose tip, mm'); out(fig, 'nose_mach')
