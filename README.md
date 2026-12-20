@@ -133,7 +133,11 @@ Native SolidWorks files are not kept here.
 Run from a clone, in this order. Each step reads what the one before wrote, and every output is committed, so any step can be rerun on its own.
 
 1. **CAD (Windows, SolidWorks):** `macros/rebuild.sh` runs `macros/gen_cad.py` (macros and `out/place.csv` from `design.json`), then each macro through `macros/run_sw.ps1`, which writes the STLs, part masses and views to `out/`, and `macros/shots.py` crops the views. The scripts use the absolute `D:\SOILDWORKS HUB\Rocket` path of the original machine; edit it to your clone.
-2. **Mass, stability and flight (MATLAB, any OS):** `matlab -batch "run('matlab/run_all.m')"` rewrites `results/*.csv` and ends with three checks: the launch mass closes, apogee is below the drag-free bound, and the TN 4197 flutter speed.
+2. **Mass, stability and flight (MATLAB, any OS):** `matlab -batch "run('matlab/run_all.m')"` rewrites `results/*.csv` and ends with two checks (the launch mass closes, and apogee is below the drag-free bound) and prints the TN 4197 flutter speed.
 3. **Fin modes and nose drag (licensed Ansys and Fluent):** `ansys/fin_modal.py` and `fluent/run_nose.py`. `python ansys/section_flutter.py` reruns the strip-theory check from the committed modes without Ansys.
 4. **Figures (Python):** `python style/figures.py` redraws `figures/` from the tables.
-5. **Checks:** `pip install -r requirements.txt`, then `pytest`. The tests rerun the STL and flutter checks and compare every README table with the committed results. GitHub Actions runs them on each push.
+5. **Checks:** `pip install -r requirements.txt`, then `pytest`. The tests rerun the STL and flutter checks and compare the README flight, motor, nose drag and flutter numbers with the committed results. GitHub Actions runs them on each push.
+
+## License
+
+MIT, see [LICENSE](LICENSE). The motor files in `motors/` come from [ThrustCurve.org](https://www.thrustcurve.org) and are not covered by it.
