@@ -127,3 +127,7 @@ About $556 with everything, including $62 for the motor, $140 for the Chute Rele
 | `docs/` | parts list, certification notes |
 
 Native SolidWorks files are not kept here.
+
+## License
+
+MIT, see [LICENSE](LICENSE). The motor files in `motors/` come from [ThrustCurve.org](https://www.thrustcurve.org) and are not covered by it.
