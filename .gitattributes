@@ -1,0 +1,2 @@
+# keep tables byte-stable across MATLAB reruns on different machines
+*.csv text eol=lf
