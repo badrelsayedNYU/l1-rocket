@@ -18,7 +18,7 @@ A 54 mm, minimum-cost high-power rocket for a Level 1 certification flight: card
 | Apogee | 872 m (2862 ft) |
 | Ejection delay needed | 10.4 s (trim the 14 s delay to 10 s) |
 | Descent before, after the parachute opens at 150 m | about 18 m/s (estimate), 5.8 m/s |
-| Fin flutter speed, margin on max speed | 373 m/s, 2.4 |
+| Fin flutter speed, margin on max speed | 373 m/s (strip theory), 2.37 (2.40 on the TN 4197 value, 378 m/s) |
 
 ![Section](figures/view_section.png)
 ![Exploded](figures/view_exploded.png)
@@ -127,3 +127,13 @@ About $556 with everything, including $62 for the motor, $140 for the Chute Rele
 | `docs/` | parts list, certification notes |
 
 Native SolidWorks files are not kept here.
+
+## Reproduce
+
+Run from a clone, in this order. Each step reads what the one before wrote, and every output is committed, so any step can be rerun on its own.
+
+1. **CAD (Windows, SolidWorks):** `macros/rebuild.sh` runs `macros/gen_cad.py` (macros and `out/place.csv` from `design.json`), then each macro through `macros/run_sw.ps1`, which writes the STLs, part masses and views to `out/`, and `macros/shots.py` crops the views. The scripts use the absolute `D:\SOILDWORKS HUB\Rocket` path of the original machine; edit it to your clone.
+2. **Mass, stability and flight (MATLAB, any OS):** `matlab -batch "run('matlab/run_all.m')"` rewrites `results/*.csv` and ends with three checks: the launch mass closes, apogee is below the drag-free bound, and the TN 4197 flutter speed.
+3. **Fin modes and nose drag (licensed Ansys and Fluent):** `ansys/fin_modal.py` and `fluent/run_nose.py`. `python ansys/section_flutter.py` reruns the strip-theory check from the committed modes without Ansys.
+4. **Figures (Python):** `python style/figures.py` redraws `figures/` from the tables.
+5. **Checks:** `pip install -r requirements.txt`, then `pytest`. The tests rerun the STL and flutter checks and compare every README table with the committed results. GitHub Actions runs them on each push.
