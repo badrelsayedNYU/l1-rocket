@@ -6,7 +6,7 @@ q = readmatrix(fullfile(R,'place.csv'),'OutputType','string','Delimiter',',');
 S = jsondecode(fileread(fullfile(R,'stations.json')));
 names = string(p.Var1); item = strings(0,1); m = []; x = []; len = [];
 for i = 1:size(q,1)
-    [~,n] = fileparts(char(q(i,1))); n = string(n); if startsWith(n,"Motor_AeroTech"), continue, end
+    n = string(regexprep(char(q(i,1)),'^.*[\\/]|\.[A-Za-z]+$','')); if startsWith(n,"Motor_AeroTech"), continue, end   % place.csv holds Windows paths, which fileparts splits only on Windows
     k = find(names==n,1,'last'); T = double(q(i,2:13));              % x y z then the part axes as rows
     y = T(2) + [p.Var5(k) p.Var6(k) p.Var7(k)]*[T(5);T(8);T(11)];
     item(end+1,1) = n; m(end+1,1) = p.Var4(k); x(end+1,1) = S.LT-y; len(end+1,1) = partlen(n,d); %#ok<AGROW>
