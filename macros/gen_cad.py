@@ -50,11 +50,11 @@ part('Switch_Band', [tube(r, K['OD']/2+.05, 0, d['band_L'])] + holes3(d['band_L'
 lid = [rev([(0, 0), (K['OD']/2, 0), (K['OD']/2, 3), (K['ID']/2-.15, 3), (K['ID']/2-.15, 6), (0, 6)])] + [f'HoleY m, {x}, {a}' for x, a in ((0, 2.5), (RODX, 2.55), (-RODX, 2.55))]
 FLIP = [1,0,0, 0,-1,0, 0,0,-1]
 part('AvBay_Lid', lid, PLY, 'ply', x_cpl+h/2+3); put('AvBay_Lid', x_cpl-h/2-3, FLIP)
-# rods with nuts, 160 mm
+# rods with nuts, 160 mm; aluminium from revision 3 (33 g lighter than the steel pair)
 lr, ny = 160.0, (160-h)/2-3
 rod = [rev([(0, 0), (2.4, 0), (2.4, ny-3.2), (4.7, ny-3.2), (4.7, ny), (2.4, ny), (2.4, lr-ny), (4.7, lr-ny), (4.7, lr-ny+3.2), (2.4, lr-ny+3.2), (2.4, lr), (0, lr)])]
 for s in (1, -1):
-    if s == 1: part('AvBay_Rod_10-24', rod, STEEL, 'steel', x_cpl+lr/2, xz=(RODX, 0))
+    if s == 1: part('AvBay_Rod_10-24', rod, ALU, 'steel', x_cpl+lr/2, xz=(RODX, 0))
     else: put('AvBay_Rod_10-24', x_cpl+lr/2, xz=(-RODX, 0))
 # eyebolt: ring below the lid, shank up through it with a nut inside the bay
 eb = [rev([(0, -2), (2.4, -2), (2.4, 6), (4.7, 6), (4.7, 9.2), (2.4, 9.2), (2.4, 12), (0, 12)]), 'Tor m, -10, 7.5, 2']

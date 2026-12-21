@@ -1,6 +1,6 @@
 {
  "name": "L1 rocket",
- "rev": "2",
+ "rev": "3",
  "units": "mm, g, N, s; x measured aft from the nose tip",
  "D": 57.404,
  "tube_ID": 54.356,
@@ -34,12 +34,12 @@
  },
  "fin": {
   "n": 3,
-  "root": 160.0,
-  "tip": 62.0,
-  "span": 76.0,
-  "sweep": 104.0,
-  "t": 4.0,
-  "x_from_can_fwd": 15.0
+  "root": 150.0,
+  "tip": 60.0,
+  "span": 90.0,
+  "sweep": 100.0,
+  "t": 4.5,
+  "x_from_can_fwd": 22.0
  },
  "motor": "H100W",
  "motor_L": 153.1,

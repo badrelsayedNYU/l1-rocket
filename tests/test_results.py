@@ -48,15 +48,21 @@ def test_readme_main_table():
         assert text in README, text
 
 
-def test_flutter_margin():
-    # run_all.m: flutter_margin = TN 4197 speed / max speed, the same TN 4197 speed for every motor
+def flutter_speeds():
+    """TN 4197 speed (run_all.m: the same for every motor) and the lowest strip-theory speed."""
     vf = [r['flutter_margin']*r['Vmax_m_s'] for r in MOTORS.values()]
-    assert np.ptp(vf) < 1e-6 and round(vf[0]) == 378
+    assert np.ptp(vf) < 1e-6
+    t = {float(r['t_mm']): float(r['V_flutter_m_s']) for r in rows('results/flutter_tn4197.csv')}
+    assert abs(t[D['fin']['t']]-vf[0]) < 1e-6
     s = rows('ansys/section_flutter.csv')
-    strip = min(float(r[k]) for r in s if r['clamp'] == 'web_f' for k in ('V_flutter_m_s', 'V_divergence_m_s'))
-    assert strip == 373
-    assert f"{strip:.0f} m/s (strip theory), {strip/H['Vmax_m_s']:.2f}" in README
-    assert f"{H['flutter_margin']:.2f} on the TN 4197 value, {vf[0]:.0f} m/s" in README
+    return vf[0], min(float(r[k]) for r in s if r['clamp'] == 'web_f' for k in ('V_flutter_m_s', 'V_divergence_m_s'))
+
+
+def test_flutter_margin():
+    tn, strip = flutter_speeds()
+    assert f"{tn:.0f} m/s (TN 4197) and {strip:.0f} m/s (strip theory), margin {min(tn, strip)/H['Vmax_m_s']:.2f} on the lower" in README
+    assert f"**NACA TN 4197:** {tn:.0f} m/s." in README and f"75% span section: {strip:.0f} m/s" in README
+    assert f"{D['fin']['t']:g} mm ABS fins" in README
 
 
 def test_section_flutter_reproduces():
@@ -97,3 +103,66 @@ def test_readme_nose_table():
 
 def test_revision_label():
     assert f"revision {D['rev']}" in README.lower()
+
+
+def test_readme_margins():
+    rail = {(float(r['rail_m']), float(r['wind_m_s'])): {k: float(v) for k, v in r.items()} for r in rows('results/rail.csv')}
+    ej = {float(r['delay_s']): float(r['speed_m_s']) for r in rows('results/ejection.csv')}
+    ck = {r['quantity']: float(r['value']) for r in rows('results/checks.csv')}
+    assert abs(rail[(1.83, 0)]['rail_exit_m_s']-H['rail_exit_m_s']) < 1e-9 and abs(rail[(1.83, 4)]['margin_cal']-H['stab_wind4_cal']) < 1e-9
+    for text in (f"| {rail[(1.83, 4)]['margin_cal']:.2f} calibers (body lift included) |",
+                 f"| {rail[(1.83, 0)]['rail_exit_m_s']:.1f} m/s, {rail[(2.44, 0)]['rail_exit_m_s']:.1f} m/s |",
+                 f"| {rail[(1.83, 4)]['margin_cal']:.2f} cal, {rail[(2.44, 4)]['margin_cal']:.2f} cal |", f"| {rail[(1.83, 6)]['margin_cal']:.2f} cal, {rail[(2.44, 6)]['margin_cal']:.2f} cal |",
+                 f"| {ej[8]:.0f}, {ej[10]:.0f}, {ej[12]:.0f} m/s |", f"| {ck['landing_energy_J']:.0f} J | {ck['landing_energy_no_chute_J']:.0f} J if",
+                 f"| {ck['chute_opening_drag_N']:.0f} N |", f"| {ck['shock_cord_to_body_length']:.1f} body lengths |", f"| {ck['drag_separation_pull_N']:.0f} N |",
+                 f"in the {ck['chute_bay_volume_cm3']:.0f} cm³ parachute bay | {ck['black_powder_for_15psi_g']:.2f} g | {ck['ejection_force_15psi_N']:.0f} N on the coupler, {ck['motor_ejection_force_15psi_N']:.0f} N on",
+                 f"| {ck['avbay_vent_area_mm2']:.1f} mm² | rule of thumb asks for {ck['avbay_vent_area_rule_mm2']:.1f} mm² |"):
+        assert text in README, text
+    assert ej[10] == min(ej.values())                         # 10 s is the delay to drill
+    assert ck['avbay_vent_area_mm2'] > ck['avbay_vent_area_rule_mm2'] and 3 <= ck['shock_cord_to_body_length'] <= 5
+    assert rail[(1.83, 4)]['margin_cal'] > 0.5 and H['stab_liftoff_cal'] > 1.5
+
+
+def test_mass_table_closes():
+    dry = sum(float(r['mass_g']) for r in rows('results/mass_table.csv'))
+    motor = float(next(l for l in (R/'motors'/'AeroTech_H100W.eng').read_text().splitlines() if l and not l.startswith(';')).split()[5])*1e3
+    assert abs(dry+motor-H['liftoff_g']) < 1e-6
+    cad = {r[0]: float(r[3]) for r in csv.reader(open(R/'out'/'part_mass.csv')) if len(r) > 3}
+    for r in rows('results/mass_table.csv'):
+        if r['item'] in cad: assert abs(cad[r['item']]-float(r['mass_g'])) < 1e-3, r['item']
+
+
+def test_docs_match_results():
+    card = (R/'docs'/'flight_card.md').read_text(encoding='utf-8'); notes = (R/'docs'/'L1_certification.md').read_text(encoding='utf-8')
+    design = (R/'docs'/'design.md').read_text(encoding='utf-8')
+    for text in (f"| Liftoff mass | {H['liftoff_g']:.0f} g |", f"| CG, CP from the nose tip | {H['CG_liftoff_mm']:.0f} mm, {H['CP_mm']:.0f} mm |",
+                 f"{H['stab_liftoff_cal']:.2f} calibers at liftoff, {H['stab_burnout_cal']:.2f} at burnout", f"| Expected apogee | {H['apogee_m']:.0f} m ({H['apogee_ft']:.0f} ft) |",
+                 f"{H['Vmax_m_s']:.0f} m/s (Mach {H['Mach_max']:.2f}), {H['accel_max_g']:.1f} g", f"revision {D['rev']}"):
+        assert text in card, text
+    assert f"at {H['CG_liftoff_mm']:.0f} mm from the nose tip or further forward (CP is at {H['CP_mm']:.0f} mm)" in notes
+    assert f"weighs {H['liftoff_g']:.0f} g at liftoff" in notes and f"({MOTORS['I140W']['apogee_ft']:.0f} ft)" in notes
+    assert f"# Design description, revision {D['rev']}" in design and f"| **Liftoff** | **{H['liftoff_g']:.0f} g** |" in design
+    f = D['fin']
+    assert f"root {f['root']:.0f} mm, tip {f['tip']:.0f} mm, span {f['span']:.0f} mm, leading edge swept back {f['sweep']:.0f} mm, {f['t']} mm thick" in design
+
+
+def test_parts_list():
+    parts = rows('docs/parts.csv'); cost = sum(float(r['qty'])*float(r['unit_usd']) for r in parts)
+    assert f"About ${cost:.0f} with everything" in README
+    out = subprocess.run([sys.executable, str(R/'out'/'stl_check.py')], capture_output=True, text=True, check=True).stdout
+    printed = sum(float(v) for v in re.findall(r'volume ([\d.]+) cm3', out))/16.387
+    row = next(r for r in parts if r['item'].startswith('Nose + fin can + sled'))
+    assert f"{printed:.1f} in3" in row['item'] and float(row['qty']) == round(printed, 1)
+    can = re.search(r'Fin_Can_F370: .*size \[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\] mm, ABS ([\d.]+) in3', out).groups()
+    a, h, b = (round(float(v)) for v in can[:3])
+    assert f"| Fin can | {can[3]} in³ | {a} × {b} × {h} mm |" in README
+
+
+def test_trade_row_is_the_design():
+    f = D['fin']; rod_al = any(r[0] == 'AvBay_Rod_10-24' and float(r[2]) < 3 for r in csv.reader(open(R/'out'/'part_mass.csv')) if len(r) > 3)
+    key = [f['span'], f['root'], f['tip'], f['sweep'], f['t'], f['x_from_can_fwd'], float(rod_al)]
+    row = [r for r in rows('results/trade_rev3.csv') if [float(r[k]) for k in ('span', 'root', 'tip', 'sweep', 't', 'x_fwd', 'al_rods')] == key]
+    assert len(row) == 1
+    for a, b in (('liftoff_g', 'liftoff_g'), ('stab0', 'stab_liftoff_cal'), ('stab_wind4', 'stab_wind4_cal'), ('vrail', 'rail_exit_m_s'), ('apogee', 'apogee_m')):
+        assert abs(float(row[0][a])-H[b]) < 1e-6, a
+
