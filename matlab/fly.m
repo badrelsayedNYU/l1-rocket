@@ -1,6 +1,8 @@
 function s = fly(d, mt, mot, wind, opt)
 % Planar 3-DOF flight (x, z, pitch) with RK4. mt = dry mass table; wind in m/s; opt.deg overrides rail tilt.
+% opt.tpast (s) keeps the flight going past apogee to that time, for the ejection-delay check.
 a = aero(d); deg = d.rail.deg; if nargin>4 && isfield(opt,'deg'), deg = opt.deg; end
+tpast = 0; if nargin>4 && isfield(opt,'tpast'), tpast = opt.tpast; end
 xm = a.L + d.mmt.aft_overhang + d.motor_aft_overhang - mot.L*500;     % motor CG, mm
 md = sum(mt.mass_g)/1e3; xd = sum(mt.mass_g.*mt.x_mm)/sum(mt.mass_g);
 Id = sum(mt.mass_g/1e3.*(((mt.x_mm-xd)/1e3).^2 + (mt.len_mm/1e3).^2/12));
@@ -17,7 +19,7 @@ while k < n
         off = true; s.vrail = hypot(y(3),y(4));
         m = mass(t); s.stabrail = (a.Xcp-cg(m-md))/d.D;
     end
-    if t > mot.tb && y(4) < 0, break, end
+    if t > mot.tb && y(4) < 0 && t >= tpast, break, end
     k1 = dy; k2 = rhs(t+dt/2,y+dt/2*k1); k3 = rhs(t+dt/2,y+dt/2*k2); k4 = rhs(t+dt,y+dt*k3);
     y = y + dt/6*(k1+2*k2+2*k3+k4); t = t+dt;
 end

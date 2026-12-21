@@ -16,6 +16,10 @@ Sn = integral(@(x) 2*pi*vk(x,d).*sqrt(1+dvk(x,d).^2), 1e-3*d.nose.L, d.nose.L);
 a.Sb = (Sn + pi*D*(a.L-d.nose.L))/1e6;
 a.Sf = 2*f.n*(f.root+f.tip)/2*f.span/1e6;
 a.mac = 2/3*(f.root+f.tip-f.root*f.tip/(f.root+f.tip));
+% body lift at angle of attack (Galejs, as used by OpenRocket): CN = 1.1*Aplan/Aref*sin(alpha)^2 at the planform centroid
+Apn = integral(@(x) 2*vk(x,d), 0, d.nose.L); Xpn = integral(@(x) 2*vk(x,d).*x, 0, d.nose.L); Lc = a.L-d.nose.L;
+a.Ap = Apn + D*Lc; a.Xp = (Xpn + D*Lc*(d.nose.L+Lc/2))/a.Ap;
+a.Xcp_alpha = @(al) (a.CN*a.Xcp + 1.1*a.Ap/A*sin(al)*a.Xp)/(a.CN + 1.1*a.Ap/A*sin(al));   % CP at angle of attack al (rad)
 a.CD = @(M,V,rho,mu,Fon) cd_total(M,V,rho,mu,Fon,a,d);
 end
 
