@@ -32,12 +32,14 @@ def test_stl_check():
 
 def test_readme_motor_table():
     for m, r in MOTORS.items():
-        row = re.search(rf'^\| {m} \((\d+) mm\) \| (\d+) g \| ([\d.]+) cal \| ([\d.]+) m/s \| (\d+) m/s \| (\d+) m \((\d+) ft\) \|$', README, re.M)
+        row = re.search(rf'^\| {m} \((\d+) mm\) \| (\d+) g \| ([\d.]+) cal \| ([\d.]+) m/s \| (\d+) m/s \| (\d+) m \((\d+) ft\) \| ([\d.]+) cal \|$', README, re.M)
         assert row, m
         got = [float(x) for x in row.groups()]
         want = [r['dia_mm'], round(r['liftoff_g']), round(r['stab_liftoff_cal'], 2), round(r['rail_exit_m_s'], 1),
-                round(r['Vmax_m_s']), round(r['apogee_m']), round(r['apogee_ft'])]
+                round(r['Vmax_m_s']), round(r['apogee_m']), round(r['apogee_ft']), round(r['stab_wind4_cal'], 2)]
         assert got == want, m
+    k = MOTORS['H130W']
+    assert f"The H130W leaves the rail at {k['rail_exit_m_s']:.1f} m/s and keeps {k['stab_wind4_cal']:.2f} calibers there against {H['stab_wind4_cal']:.2f} for the H100W, with {k['prop_g']:.0f} g of propellant" in README
 
 
 def test_readme_main_table():
