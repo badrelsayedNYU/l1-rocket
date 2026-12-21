@@ -1,0 +1,4 @@
+# keep tables byte-stable across MATLAB reruns on different machines
+*.csv text eol=lf
+# the SolidWorks macros read these with VBA Line Input, which needs CRLF
+out/place*.csv text eol=crlf
