@@ -31,15 +31,17 @@ A 54 mm, minimum-cost high-power rocket for a Level 1 certification flight: card
 ![Stability](figures/stability.png)
 ![Flight](figures/flight.png)
 
-| Motor | Liftoff mass | Stability | Rail exit | Max speed | Apogee |
-|---|---|---|---|---|---|
-| H100W (38 mm) | 1194 g | 1.91 cal | 16.3 m/s | 157 m/s | 860 m (2822 ft) |
-| H123W (38 mm) | 1211 g | 1.84 cal | 18.4 m/s | 160 m/s | 883 m (2896 ft) |
-| H135W (29 mm) | 1145 g | 2.18 cal | 18.7 m/s | 167 m/s | 882 m (2892 ft) |
-| H169WS (29 mm) | 1135 g | 2.22 cal | 24.8 m/s | 184 m/s | 903 m (2963 ft) |
-| H219T (38 mm) | 1194 g | 1.90 cal | 26.5 m/s | 185 m/s | 873 m (2866 ft) |
-| H130W (38 mm) | 1170 g | 1.98 cal | 25.4 m/s | 156 m/s | 797 m (2616 ft) |
-| I140W (38 mm) | 1289 g | 1.71 cal | 19.1 m/s | 214 m/s | 1228 m (4029 ft) |
+| Motor | Liftoff mass | Stability | Rail exit | Max speed | Apogee | Margin leaving the rail, 4 m/s crosswind |
+|---|---|---|---|---|---|---|
+| H100W (38 mm) | 1194 g | 1.91 cal | 16.3 m/s | 157 m/s | 860 m (2822 ft) | 0.56 cal |
+| H123W (38 mm) | 1211 g | 1.84 cal | 18.4 m/s | 160 m/s | 883 m (2896 ft) | 0.62 cal |
+| H135W (29 mm) | 1145 g | 2.18 cal | 18.7 m/s | 167 m/s | 882 m (2892 ft) | 0.95 cal |
+| H169WS (29 mm) | 1135 g | 2.22 cal | 24.8 m/s | 184 m/s | 903 m (2963 ft) | 1.26 cal |
+| H219T (38 mm) | 1194 g | 1.90 cal | 26.5 m/s | 185 m/s | 873 m (2866 ft) | 1.02 cal |
+| H130W (38 mm) | 1170 g | 1.98 cal | 25.4 m/s | 156 m/s | 797 m (2616 ft) | 1.06 cal |
+| I140W (38 mm) | 1289 g | 1.71 cal | 19.1 m/s | 214 m/s | 1228 m (4029 ft) | 0.51 cal |
+
+The last column includes body lift (see Margins and checks). The H130W leaves the rail at 25.4 m/s and keeps 1.06 calibers there against 0.56 for the H100W, with 120 g of propellant, so it is the better motor for a windy day if the vendor has it. The 29 mm motors need an adapter.
 
 The motor pushes the parachute out at apogee, and a Jolly Logic Chute Release holds it shut until 150 m (500 ft). In a 4 m/s wind the rocket should land about 210 m downwind, against 540 m if the parachute opened at apogee. The fall before 150 m assumes the two halves tumble at about 18 m/s, which is an estimate. If the release does not open, the rocket lands at that speed, so test it on the ground first.
 
