@@ -1,6 +1,6 @@
 {
  "name": "L1 rocket",
- "rev": "B",
+ "rev": "2",
  "units": "mm, g, N, s; x measured aft from the nose tip",
  "D": 57.404,
  "tube_ID": 54.356,
