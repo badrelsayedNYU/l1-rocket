@@ -67,6 +67,8 @@ Finish matters. A rough print (150 µm) loses about 46 m of apogee and a well sa
 
 The stability margin with body lift uses the Galejs model that OpenRocket uses, with the angle of attack set by the crosswind and the rail exit speed. Barrowman alone would show the zero-wind margin at any wind. Every subsystem is described in [docs/design.md](docs/design.md), and [docs/flight_card.md](docs/flight_card.md) has the numbers for the flight card.
 
+![Margin leaving the rail](figures/rail_margin.png)
+
 ## Nose cone drag
 
 Axisymmetric RANS (k-omega SST, 24,200 cells, y+ near 1) on three 5:1 noses, without the base of the rocket.

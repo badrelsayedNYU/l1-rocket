@@ -4,7 +4,7 @@ import numpy as np, matplotlib.pyplot as plt, matplotlib.tri as mtri
 from scipy.integrate import solve_ivp
 from scipy.optimize import brentq
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); import house_style as hs
-R = os.path.dirname(H); O = hs.OKABE_ITO; d = json.load(open(f'{R}/design.json')); hs.use('web')
+R = os.path.dirname(H); T = hs.TOL_MUTED; O = dict(blue=T['indigo'], vermillion=T['wine'], orange=T['teal'], green=T['green'], black=hs.REFERENCE); d = json.load(open(f'{R}/design.json')); hs.use('web')
 BOX = dict(fc='white', ec='none', pad=1.5)
 
 def table(p):
@@ -30,7 +30,7 @@ fig, ax = plt.subplots(figsize=(7, 2.5)); outline(ax)
 for x, n, c, mk, y in ((g('CG_liftoff_mm'), f"CG at liftoff {g('CG_liftoff_mm'):.0f} mm", O['blue'], 'o', 72), (g('CG_burnout_mm'), f"CG at burnout {g('CG_burnout_mm'):.0f} mm", O['green'], 's', -72), (g('CP_mm'), f"CP {g('CP_mm'):.0f} mm", O['vermillion'], 'D', 72)):
     ax.plot(x, 0, mk, color=c, ms=7, mec='black', zorder=6); ax.plot([x, x], [0, y*.82], color=c, lw=1, zorder=5)
     ax.text(x+(6 if 'CP' in n else -6), y, n, ha='left' if 'CP' in n else 'right', va='center', color=c, fontweight='bold', zorder=7) if 'CP' not in n else ax.text(x-25, 98, n, ha='center', va='center', color=c, fontweight='bold', zorder=7)
-ax.set(aspect='equal', xlim=(-25, 1150), ylim=(-120, 122), xlabel='Distance from the nose tip, mm', ylabel='Height, mm'); ax.grid(False)
+ax.set(aspect='equal', xlim=(-25, 1150), ylim=(-(d['D']/2+d['fin']['span'])-16, d['D']/2+d['fin']['span']+18), xlabel='Distance from the nose tip, mm', ylabel='Height, mm'); ax.grid(False)
 out(fig, 'stability')
 
 f = table('results/flight_H100W.csv'); tb = 2.35
@@ -46,15 +46,21 @@ ax[0].plot(w['wind_m_s'], w['x_landing_m'], '-o', color=O['blue'], label='landin
 ax[0].set(xlabel='Wind, m/s', ylabel='Distance downwind of the pad, m', ylim=(-300, 1900))
 ax[1].plot(w['wind_m_s'], w['AoA_rail_exit_deg'], '-o', color=O['green']); ax[1].set(xlabel='Wind, m/s', ylabel='Angle of attack at rail exit, deg'); out(fig, 'wind')
 
+rl = table('results/rail.csv'); fig, ax = plt.subplots(figsize=(5.2, 3.1))
+for L, st, cc in ((1.83, '-o', O['blue']), (2.44, '--s', O['vermillion'])):
+    k = rl['rail_m'] == L; ax.plot(rl['wind_m_s'][k], rl['margin_cal'][k], st, color=cc, label=f"{L:g} m rail, leaves at {rl['rail_exit_m_s'][k][0]:.1f} m/s")
+ax.axhline(0, color=O['black'], lw=.8); ax.text(.15, .06, 'neutral', bbox=BOX); ax.legend(loc='upper right')
+ax.set(xlabel='Crosswind, m/s', ylabel='Stability margin leaving the rail, calibers', xlim=(0, 8.2)); out(fig, 'rail_margin')
+
 c = table('results/drag.csv'); fig, ax = plt.subplots(figsize=(5, 3.1))
 ax.plot(c['M'], c['CDoff'], '-', color=O['blue']); ax.plot(c['M'], c['CDon'], '--', color=O['vermillion']); ax.axvline(g('Mach_max'), color=hs.GREY, lw=.8, ls=':')
 ax.text(.12, .645, 'coasting', color=O['blue'], bbox=BOX); ax.text(.12, .548, 'motor burning', color=O['vermillion'], bbox=BOX); ax.text(g('Mach_max')+.01, .75, f"H100W peak, M = {g('Mach_max'):.2f}", bbox=BOX)
 ax.set(xlabel='Mach number', ylabel='Drag coefficient on body area (dimensionless)', xlim=(0, .85), ylim=(.5, .8)); out(fig, 'drag')
 
 t = table('results/flutter_tn4197.csv'); s = table('ansys/section_flutter.csv'); j = s['clamp'] == 'web_f'
-fig, ax = plt.subplots(figsize=(5.4, 3.3)); ax.plot(t['t_mm'], t['V_flutter_m_s'], color=O['blue']); ax.text(5.05, 440, 'NACA TN 4197', color=O['blue'], bbox=BOX)
+fig, ax = plt.subplots(figsize=(5.4, 3.3)); ax.plot(t['t_mm'], t['V_flutter_m_s'], color=O['blue']); ax.text(5.05, np.interp(5.05, t['t_mm'], t['V_flutter_m_s'])-90, 'NACA TN 4197', color=O['blue'], bbox=BOX)
 lo = min(s['V_flutter_m_s'][j].min(), s['V_divergence_m_s'][j].min()); ax.plot(d['fin']['t'], lo, 'D', color=O['vermillion'], mec='black', ms=6, zorder=5)
-ax.annotate(f'Ansys modes + Theodorsen\n{lo:.0f} m/s at 4 mm', (d['fin']['t'], lo), (2.55, 530), bbox=BOX, arrowprops=dict(arrowstyle='-', lw=.7))
+ax.annotate(f"Ansys modes + Theodorsen\n{lo:.0f} m/s at {d['fin']['t']:g} mm", (d['fin']['t'], lo), (2.55, 530), bbox=BOX, arrowprops=dict(arrowstyle='-', lw=.7))
 for v, n, st in ((g('Vmax_m_s'), 'H100W top speed', '--'), (m['Vmax_m_s'].max(), 'I140W top speed', ':')): ax.axhline(v, color=O['black'], ls=st); ax.text(5.95, v+9, f'{n}, {v:.0f} m/s', ha='right', bbox=dict(BOX, pad=.5))
 ax.set(xlabel='Fin thickness, mm', ylabel='Speed, m/s', xlim=(2.5, 6), ylim=(0, 720)); out(fig, 'flutter')
 
