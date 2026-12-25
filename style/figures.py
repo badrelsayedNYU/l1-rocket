@@ -54,7 +54,8 @@ ax.set(xlabel='Crosswind, m/s', ylabel='Stability margin leaving the rail, calib
 
 c = table('results/drag.csv'); fig, ax = plt.subplots(figsize=(5, 3.1))
 ax.plot(c['M'], c['CDoff'], '-', color=O['blue']); ax.plot(c['M'], c['CDon'], '--', color=O['vermillion']); ax.axvline(g('Mach_max'), color=hs.GREY, lw=.8, ls=':')
-ax.text(.12, .645, 'coasting', color=O['blue'], bbox=BOX); ax.text(.12, .548, 'motor burning', color=O['vermillion'], bbox=BOX); ax.text(g('Mach_max')+.01, .75, f"H100W peak, M = {g('Mach_max'):.2f}", bbox=BOX)
+lead = dict(arrowstyle='-', lw=.7)      # names sit in empty space with a short leader, never on a curve
+ax.annotate('coasting', (.2, np.interp(.2, c['M'], c['CDoff'])), (.2, .70), color=O['blue'], ha='center', arrowprops=dict(lead, color=O['blue'])); ax.annotate('motor burning', (.2, np.interp(.2, c['M'], c['CDon'])), (.2, .535), color=O['vermillion'], ha='center', va='top', arrowprops=dict(lead, color=O['vermillion'])); ax.text(g('Mach_max')-.012, .77, f"H100W peak, M = {g('Mach_max'):.2f}", ha='right', va='center')
 ax.set(xlabel='Mach number', ylabel='Drag coefficient on body area (dimensionless)', xlim=(0, .85), ylim=(.5, .8)); out(fig, 'drag')
 
 t = table('results/flutter_tn4197.csv'); s = table('ansys/section_flutter.csv'); j = s['clamp'] == 'web_f'
@@ -91,7 +92,7 @@ if os.path.exists(f'{R}/fluent/nose_cd.csv'):
         a = np.array(sorted([float(v) for v in x[1:5]] for x in r if x[0] == n))
         if len(a): ax[0].plot(a[:, 0], a[:, 1], st, color=cc, label=lab); ax[1].plot(a[:, 0], a[:, 3], st, color=cc)
     Mx = np.linspace(1.15, 2, 18); ax[0].plot(Mx, [cone(v, half) for v in Mx], color='black', lw=1.6, alpha=.55, label='cone, exact (Taylor-Maccoll)')
-    ax[0].legend(loc='upper left', fontsize=7.5); ax[0].set(xlabel='Mach number', ylabel='Pressure drag coefficient (dimensionless)', ylim=(-.01, .16)); ax[1].set(xlabel='Mach number', ylabel='Pressure + friction (dimensionless)', ylim=(0, .18)); out(fig, 'nose_drag')
+    ax[0].legend(loc='upper left', fontsize=7.5); ax[0].set(xlabel='Mach number', ylabel='Pressure drag coefficient (dimensionless)', ylim=(-.01, .16)); ax[1].set(xlabel='Mach number', ylabel='Drag coefficient, pressure + friction\n(dimensionless)', ylim=(0, .18)); out(fig, 'nose_drag')
 
 if os.path.exists(f'{R}/results/mach_vk_1.2.csv'):
     fig, ax = plt.subplots(2, 1, figsize=(7, 5.0), sharex=True); t = np.linspace(0, np.pi, 200); L = d['nose']['L']; xn = L/2*(1-np.cos(t)); yn = d['D']/2*np.sqrt(np.maximum(t-np.sin(2*t)/2, 0)/np.pi)
