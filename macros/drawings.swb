@@ -259,6 +259,7 @@ Sub Out(ByVal nm As String)
 ' the native file carries the drawing number, which the title block shows; the PDF adds the part name
 Dim e As Long, wn As Long
 nd = nd + 1
+dr.GetCurrentSheet.SetScale IIf(vsc > 1, vsc, 1), IIf(vsc > 1, 1, 1 / vsc), False, False   ' set last: SolidWorks rescales the sheet when the first view goes in
 dr.ForceRebuild3 False
 dr.ViewZoomtofit2
 dr.Extension.SaveAs3 W & "\drawings\native\L1R3-" & Format(nd, "00") & ".SLDDRW", 0, 1, Nothing, Nothing, e, wn
