@@ -229,7 +229,7 @@ def test_monte_carlo():
     for row in (f"| Apogee | mean {s['apogee_mean_m']:.0f} m, standard deviation {s['apogee_sd_m']:.0f} m; 9 in 10 flights between {s['apogee_p5_m']:.0f} and {s['apogee_p95_m']:.0f} m |",
                 f"| Max speed | mean {s['Vmax_mean_m_s']:.0f} m/s, 95th percentile {s['Vmax_p95_m_s']:.0f} m/s |",
                 f"95% ellipse {2*s['ellipse95_half_long_m']:.0f} m by {2*s['ellipse95_half_short_m']:.0f} m, centred {s['landing_x_mean_m']:.0f} m downwind; 95% of flights within {s['landing_range_p95_m']:.0f} m of the pad |",
-                f"| Minimum stability margin | mean {s['margin_rail_mean_cal']:.2f} cal, 5th percentile {s['margin_rail_p5_cal']:.2f} cal, lowest {s['margin_min_min_cal']:.2f} cal; {100*s['share_safe_at_pad_wind']:.0f}% of flights keep 0.5 cal |",
+                f"| Minimum stability margin | mean {s['margin_rail_mean_cal']:.2f} cal, 5th percentile {s['margin_rail_p5_cal']:.2f} cal, lowest {s['margin_min_min_cal']:.2f} cal; {100*s['share_safe_at_pad_wind']:.1f}% of flights keep 0.5 cal |",
                 f"| Highest safe wind, 1.83 m rail | {s['safe_wind_rail_1p83_m_s']:.1f} m/s |", f"| Highest safe wind, 2.44 m rail | {s['safe_wind_rail_2p44_m_s']:.1f} m/s |",
                 f"| {n:,} flights, {s['wind_pad_m_s']:g} m/s at the pad | Result |",
                 f"lands {s['design_x_landing_m']:.0f} m downwind, against {s['design_x_landing_constant_wind_m']:.0f} m with",
@@ -237,3 +237,4 @@ def test_monte_carlo():
                 f"a mean apogee of {s['half_sample_apogee_mean_m']:.0f} m and a safe wind of {s['half_sample_safe_wind_m_s']:.1f} m/s"):
         assert row in README, row
     assert s['share_min_margin_at_rail'] == 1 and 'in every flight it is the margin leaving the rail' in README
+    assert f"At 4 m/s, {100*w[(w[:, 0] == 1.83) & (w[:, 1] == 4)][0, 2]:.1f}% of the flights keep 0.5 calibers on the 1.83 m rail and {100*w[(w[:, 0] == 2.44) & (w[:, 1] == 4)][0, 2]:.1f}% on the 2.44 m rail." in README
