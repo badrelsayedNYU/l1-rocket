@@ -238,3 +238,12 @@ def test_monte_carlo():
         assert row in README, row
     assert s['share_min_margin_at_rail'] == 1 and 'in every flight it is the margin leaving the rail' in README
     assert f"At 4 m/s, {100*w[(w[:, 0] == 1.83) & (w[:, 1] == 4)][0, 2]:.1f}% of the flights keep 0.5 calibers on the 1.83 m rail and {100*w[(w[:, 0] == 2.44) & (w[:, 1] == 4)][0, 2]:.1f}% on the 2.44 m rail." in README
+    # wind limit of 3 m/s: below the safe wind on both rails, and the shares quoted for it come from the wind-limit table
+    sh = lambda L, v: 100*w[(w[:, 0] == L) & (w[:, 1] == v)][0, 2]
+    assert 3 <= min(s['safe_wind_rail_1p83_m_s'], s['safe_wind_rail_2p44_m_s'])
+    assert f"The wind limit is therefore 3 m/s on both rails: at 3 m/s, {sh(1.83, 3):.1f}% of the flights keep 0.5 calibers on the 1.83 m rail and {sh(2.44, 3):.1f}% on the 2.44 m rail." in README
+    assert '| too little: fly in 3 m/s or less (see the Monte Carlo flight study) |' in README
+    card = (R/'docs'/'flight_card.md').read_text(encoding='utf-8'); notes = (R/'docs'/'L1_certification.md').read_text(encoding='utf-8'); design = (R/'docs'/'design.md').read_text(encoding='utf-8')
+    assert '| Wind limit for this rocket | 3 m/s (6.7 mph) |' in card and abs(3/0.44704-6.7) < 0.05
+    assert f"Wind 3 m/s (6.7 mph) or less: in the Monte Carlo flight study (in progress), {sh(1.83, 3):.1f}% of the flights keep 0.5 calibers leaving a 1.83 m rail at 3 m/s and {sh(1.83, 4):.1f}% at 4 m/s." in notes
+    assert f"Fly in 3 m/s or less and ask for the longer rail: with the spreads of the Monte Carlo flight study (in progress), 95% of the flights keep 0.5 calibers only up to {s['safe_wind_rail_1p83_m_s']:.1f} m/s on the 1.83 m rail and {s['safe_wind_rail_2p44_m_s']:.1f} m/s on the 2.44 m rail." in design

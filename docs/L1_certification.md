@@ -29,7 +29,7 @@ Checked 2026-12-19. NAR and Tripoli pages refused direct reading, so items marke
 - [ ] Retainer cap tight and the motor does not pull out by hand, buttons slide on a 1010 rail
 - [ ] Lifted by the nose, the booster stays on the coupler
 - [ ] Altimeter on, rivets in
-- [ ] Wind 4 m/s (9 mph) or less: the margin leaving a 1.83 m rail is 0.57 calibers at 4 m/s and 0.15 at 6 m/s. The safety-code limit is 9 m/s (20 mph) (verify)
+- [ ] Wind 3 m/s (6.7 mph) or less: in the Monte Carlo flight study (in progress), 99.3% of the flights keep 0.5 calibers leaving a 1.83 m rail at 3 m/s and 58.5% at 4 m/s. The safety-code limit is 9 m/s (20 mph) (verify)
 - [ ] Longest 1010 rail the club has
 - [ ] Flight card filled in from [flight_card.md](flight_card.md) and shown to the range safety officer
 
