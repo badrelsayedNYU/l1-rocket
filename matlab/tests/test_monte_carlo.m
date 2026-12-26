@@ -26,7 +26,7 @@ assert(abs(R.margin_rail-(a.Xcp_alpha(atan(4/R.vrail))-R.xcg_rail)/d.D) < 0.02)
 assert(abs(R.margin_at(6,1,0)-(a.Xcp_alpha(atan2(6*cosd(d.rail.deg),R.vrail-6*sind(d.rail.deg)))-R.xcg_rail)/d.D) < 1e-9)
 
 %% wind limit: fewer safe flights in more wind, and one flight with no spread gives the wind where its margin is 0.5
-A = monte_carlo(struct('N',200,'stop','rail'));
+A = monte_carlo(struct('N',200,'stop','rail')); R = monte_carlo(struct('z',z0,'shear',0,'stop','rail'));   % runtests gives each section its own variables
 assert(all(diff(A.limit(:,2)) <= 0) && A.limit(1,2) == 1 && A.safe_wind > 0 && A.safe_wind < 8)
 lo = 0; hi = 8; for i = 1:40, m = (lo+hi)/2; if R.margin_at(m,1,0) > 0.5, lo = m; else, hi = m; end, end
 assert(abs(R.safe_wind-lo) <= 0.25)
