@@ -58,7 +58,7 @@ Finish matters. A rough print (150 µm) loses about 46 m of apogee and a well sa
 |---|---|---|
 | Speed leaving a 1.83 m rail, a 2.44 m rail | 16.4 m/s, 19.5 m/s | counted when the forward button leaves; ask for the longer rail |
 | Stability leaving the rail in a 4 m/s crosswind, 1.83 m and 2.44 m rail | 0.57 cal, 0.74 cal | angle of attack 14° and 12°; body lift moves the CP forward |
-| Same in a 6 m/s crosswind | 0.15 cal, 0.34 cal | too little: fly in 4 m/s or less |
+| Same in a 6 m/s crosswind | 0.15 cal, 0.34 cal | too little: fly in 3 m/s or less (see the Monte Carlo flight study) |
 | Speed when the charge fires with an 8 s, 10 s, 12 s delay | 23, 6, 16 m/s | 10 s is the one to drill |
 | Landing energy under the parachute | 18 J | 170 J if the Chute Release stays shut |
 | Parachute drag as it opens at the tumble speed | 99 N | the cord is rated 950 lb (4.2 kN) |
@@ -111,20 +111,20 @@ Assumptions added to the planar model's:
 
 | 1,000 flights, 4 m/s at the pad | Result |
 |---|---|
-| Apogee | mean 849 m, standard deviation 76 m; 9 in 10 flights between 727 and 970 m |
-| Max speed | mean 156 m/s, 95th percentile 174 m/s |
-| Landing | 95% ellipse 333 m by 222 m, centred 439 m downwind; 95% of flights within 552 m of the pad |
-| Minimum stability margin | mean 0.55 cal, 5th percentile 0.30 cal, lowest 0.07 cal; 58% of flights keep 0.5 cal |
+| Apogee | mean 851 m, standard deviation 76 m; 9 in 10 flights between 729 and 972 m |
+| Max speed | mean 157 m/s, 95th percentile 174 m/s |
+| Landing | 95% ellipse 334 m by 223 m, centred 441 m downwind; 95% of flights within 554 m of the pad |
+| Minimum stability margin | mean 0.55 cal, 5th percentile 0.29 cal, lowest 0.07 cal; 58.5% of flights keep 0.5 cal |
 | Highest safe wind, 1.83 m rail | 3.3 m/s |
 | Highest safe wind, 2.44 m rail | 3.9 m/s |
 
 The highest safe wind is the pad wind up to which at least 95% of the flights keep 0.5 calibers as they leave the rail. Both the 95% and the 0.5 calibers are choices. The minimum margin is taken while the rocket is faster than it left the rail, and in every flight it is the margin leaving the rail.
 
-- **Wind limit.** By this rule the 1.83 m rail is good to 3.3 m/s and the 2.44 m rail to 3.9 m/s. At 4 m/s, 58% of the flights keep 0.5 calibers on the 1.83 m rail and 92% on the 2.44 m rail. The 4 m/s limit in the tables above is left as it is until this study is final.
-- **What drives it.** The gust along the wind moves the margin leaving the rail by 0.15 cal for one standard deviation; no other input moves it by more than 0.03 cal. Thrust moves the apogee by 64 m and drag by 37 m; the rest move it by 13 m or less.
-- **Landing.** With the wind growing with height the rocket with no spread lands 440 m downwind, against 239 m with 4 m/s at every height. The wind profile is a guess.
+- **Wind limit.** By this rule the 1.83 m rail is good to 3.3 m/s and the 2.44 m rail to 3.9 m/s. At 4 m/s, 58.5% of the flights keep 0.5 calibers on the 1.83 m rail and 92.1% on the 2.44 m rail. The wind limit is therefore 3 m/s on both rails: at 3 m/s, 99.3% of the flights keep 0.5 calibers on the 1.83 m rail and 100.0% on the 2.44 m rail. That number does not include the centre of pressure spread below, which is still being checked and could lower the limit for the 1.83 m rail.
+- **What drives it.** The gust along the wind moves the margin leaving the rail by 0.15 cal for one standard deviation; no other input moves it by more than 0.03 cal. Thrust moves the apogee by 64 m and drag by 38 m; the rest move it by 13 m or less.
+- **Landing.** With the wind growing with height the rocket with no spread lands 442 m downwind, against 240 m with 4 m/s at every height. The wind profile is a guess.
 - **Centre of pressure.** The study does not vary it. A spread of 10 mm on its position would lower the safe wind to 2.8 m/s on the 1.83 m rail and 3.4 m/s on the 2.44 m rail, and 20 mm to 2.2 and 2.6 m/s.
-- **Enough flights.** The first 500 flights alone give a mean apogee of 852 m and a safe wind of 3.3 m/s.
+- **Enough flights.** The first 500 flights alone give a mean apogee of 854 m and a safe wind of 3.3 m/s.
 
 ![Apogee spread and landing ellipse of the 1,000 flights](figures/mc_flights.png)
 ![Share of flights that keep 0.5 calibers leaving the rail against the wind at the pad](figures/mc_wind_limit.png)

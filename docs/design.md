@@ -71,7 +71,7 @@ Part by part with stations: `results/mass_table.csv`. The CG is 804 mm from the 
 
 - Two 1010 buttons at 900 mm and 1085 mm from the nose tip, each screwed into a boss printed inside the fin can.
 - Speed leaving a 1.83 m rail is 16.3 m/s, counted when the forward button leaves. A 2.44 m rail gives 19.5 m/s.
-- In a 4 m/s crosswind the angle of attack leaving the rail is 14° and the margin 0.57 calibers (0.74 on the longer rail). At 6 m/s it is 0.15. Fly in 4 m/s or less and ask for the longer rail.
+- In a 4 m/s crosswind the angle of attack leaving the rail is 14° and the margin 0.57 calibers (0.74 on the longer rail). At 6 m/s it is 0.15. Fly in 3 m/s or less and ask for the longer rail: with the spreads of the Monte Carlo flight study (in progress), 95% of the flights keep 0.5 calibers only up to 3.3 m/s on the 1.83 m rail and 3.9 m/s on the 2.44 m rail.
 
 ## A person must check before flight
 
