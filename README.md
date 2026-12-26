@@ -58,7 +58,7 @@ Finish matters. A rough print (150 µm) loses about 46 m of apogee and a well sa
 |---|---|---|
 | Speed leaving a 1.83 m rail, a 2.44 m rail | 16.4 m/s, 19.5 m/s | counted when the forward button leaves; ask for the longer rail |
 | Stability leaving the rail in a 4 m/s crosswind, 1.83 m and 2.44 m rail | 0.57 cal, 0.74 cal | angle of attack 14° and 12°; body lift moves the CP forward |
-| Same in a 6 m/s crosswind | 0.15 cal, 0.34 cal | too little: fly in 3 m/s or less (see the Monte Carlo flight study) |
+| Same in a 6 m/s crosswind | 0.15 cal, 0.34 cal | too little: fly in 2.5 m/s or less on the 1.83 m rail and 3 m/s or less on the 2.44 m rail (see the Monte Carlo flight study) |
 | Speed when the charge fires with an 8 s, 10 s, 12 s delay | 23, 6, 16 m/s | 10 s is the one to drill |
 | Landing energy under the parachute | 18 J | 170 J if the Chute Release stays shut |
 | Parachute drag as it opens at the tumble speed | 99 N | the cord is rated 950 lb (4.2 kN) |
@@ -120,10 +120,10 @@ Assumptions added to the planar model's:
 
 The highest safe wind is the pad wind up to which at least 95% of the flights keep 0.5 calibers as they leave the rail. Both the 95% and the 0.5 calibers are choices. The minimum margin is taken while the rocket is faster than it left the rail, and in every flight it is the margin leaving the rail.
 
-- **Wind limit.** By this rule the 1.83 m rail is good to 3.3 m/s and the 2.44 m rail to 3.9 m/s. At 4 m/s, 58.5% of the flights keep 0.5 calibers on the 1.83 m rail and 92.1% on the 2.44 m rail. The wind limit is therefore 3 m/s on both rails: at 3 m/s, 99.3% of the flights keep 0.5 calibers on the 1.83 m rail and 100.0% on the 2.44 m rail. That number does not include the centre of pressure spread below, which is still being checked and could lower the limit for the 1.83 m rail.
+- **Wind limit.** By this rule the 1.83 m rail is good to 3.3 m/s and the 2.44 m rail to 3.9 m/s. At 4 m/s, 58.5% of the flights keep 0.5 calibers on the 1.83 m rail and 92.1% on the 2.44 m rail. The wind limit is 2.5 m/s on the 1.83 m rail and 3 m/s on the 2.44 m rail. Both are lower than these safe winds, to leave room for the centre of pressure, which the rule does not vary (see below). They stand until a CFD centre of pressure replaces that estimate.
 - **What drives it.** The gust along the wind moves the margin leaving the rail by 0.15 cal for one standard deviation; no other input moves it by more than 0.03 cal. Thrust moves the apogee by 64 m and drag by 38 m; the rest move it by 13 m or less.
 - **Landing.** With the wind growing with height the rocket with no spread lands 442 m downwind, against 240 m with 4 m/s at every height. The wind profile is a guess.
-- **Centre of pressure.** The study does not vary it. A spread of 10 mm on its position would lower the safe wind to 2.8 m/s on the 1.83 m rail and 3.4 m/s on the 2.44 m rail, and 20 mm to 2.2 and 2.6 m/s.
+- **Centre of pressure.** The study does not vary it. A spread of 10 mm on its position would lower the safe wind to 2.8 m/s on the 1.83 m rail and 3.4 m/s on the 2.44 m rail, and 20 mm to 2.2 and 2.6 m/s. The 10 mm is our own estimate, not a published value, and the wind limits are set below the safe winds it gives.
 - **Enough flights.** The first 500 flights alone give a mean apogee of 854 m and a safe wind of 3.3 m/s.
 
 ![Apogee spread and landing ellipse of the 1,000 flights](figures/mc_flights.png)

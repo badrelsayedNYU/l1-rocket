@@ -135,5 +135,6 @@ if os.path.exists(f'{R}/results/mc_summary.csv'):
         yl = 60 if L < 2 else 50; xl = np.interp(yl, y[::-1], x[::-1])
         ax.text(xl+dy*.22, yl, f"{L:g} m rail\n95% up to {s[key]:.1f} m/s", color=cc, ha='right' if dy < 0 else 'left', va='center', fontweight='bold' if L < 2 else 'normal', bbox=BOX)
     ax.axhline(95, color='black', lw=.7); ax.text(.1, 93.5, '95% of flights', va='top', bbox=BOX)
-    ax.axvline(3, color='black', lw=.8, ls=':', ymax=.47); ax.text(2.9, 20, 'README limit, 3 m/s', ha='right', va='center', bbox=BOX)
+    ax.axvline(2.5, color=OI['blue'], lw=1.1, ls=':', ymax=.47); ax.text(2.4, 30, '1.83 m rail\nwind limit 2.5 m/s', color=OI['blue'], ha='right', va='center', bbox=BOX)
+    ax.axvline(3, color=hs.GREY, lw=1.1, ls=':', ymax=.47); ax.text(3.1, 9, '2.44 m rail\nwind limit 3 m/s', color=hs.GREY, ha='left', va='center', bbox=BOX)
     ax.set(xlabel='Wind at the pad, m/s', ylabel=f"Flights that keep {s['margin_safe_cal']:g} calibers leaving the rail, %", xlim=(0, 8), ylim=(0, 105)); out(fig, 'mc_wind_limit')
