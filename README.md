@@ -126,6 +126,9 @@ The highest safe wind is the pad wind up to which at least 95% of the flights ke
 - **Centre of pressure.** The study does not vary it. A spread of 10 mm on its position would lower the safe wind to 2.8 m/s on the 1.83 m rail and 3.4 m/s on the 2.44 m rail, and 20 mm to 2.2 and 2.6 m/s.
 - **Enough flights.** The first 500 flights alone give a mean apogee of 852 m and a safe wind of 3.3 m/s.
 
+![Apogee spread and landing ellipse of the 1,000 flights](figures/mc_flights.png)
+![Share of flights that keep 0.5 calibers leaving the rail against the wind at the pad](figures/mc_wind_limit.png)
+
 Assumptions added to the 6-DOF model's:
 - Not varied: propellant mass, burn time, parachute and tumble drag, air density, wind direction with height, roll inertia and the centre of pressure.
 - The wind does not act on the rocket while it is on the rail, and a gust keeps its value for the whole flight.

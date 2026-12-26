@@ -108,3 +108,32 @@ if os.path.exists(f'{R}/results/mach_vk_1.2.csv'):
         a.set(aspect='equal', xlim=(-100, 500), ylim=(0, 200), ylabel='Radius, mm'); a.grid(False); a.set_title(f'Free stream Mach {mm}')
         fig.colorbar(cs, ax=a, label='Mach number', shrink=.85, ticks=[.45, .5, .55] if mm < 1 else [.8, 1, 1.2, 1.4])
     ax[1].set_xlabel('Distance from the nose tip, mm'); out(fig, 'nose_mach')
+
+if os.path.exists(f'{R}/results/mc_summary.csv'):
+    # Monte Carlo study (in progress). Okabe-Ito colours: one strong colour for the result, grey for the rest, names next to the lines.
+    OI = hs.OKABE_ITO; s = dict(zip(*[table('results/mc_summary.csv')[k] for k in ('quantity', 'value')])); f = table('results/mc_flights.csv'); n = int(s['flights'])
+    fig, ax = plt.subplots(1, 2, figsize=(7, 3.9), gridspec_kw=dict(width_ratios=(1, 1.5)))
+    ax[0].hist(f['apogee_m'], bins=np.arange(np.floor(f['apogee_m'].min()/25)*25, f['apogee_m'].max()+25, 25), color='#BDBDBD', ec='white', lw=.4)
+    top = ax[0].get_ylim()[1]*1.42; ax[0].set(ylim=(0, top), xlabel='Apogee above the pad, m', ylabel=f'Flights of {n:,} in each 25 m')
+    ax[0].plot([s['apogee_p5_m'], s['apogee_p95_m']], [top*.80]*2, '-|', color=OI['blue'], lw=2, ms=9, mew=2)
+    ax[0].text((s['apogee_p5_m']+s['apogee_p95_m'])/2, top*.83, f"9 in 10 flights:\n{s['apogee_p5_m']:.0f} to {s['apogee_p95_m']:.0f} m", color=OI['blue'], ha='center', va='bottom', fontweight='bold')
+    ax[0].axvline(s['design_apogee_m'], color='black', lw=.9, ls='--', ymax=.70); ax[0].text(s['design_apogee_m'], top*.715, f"design {s['design_apogee_m']:.0f} m", ha='center', va='bottom', bbox=BOX)
+    a, b, th = s['ellipse95_half_long_m'], s['ellipse95_half_short_m'], np.radians(s['ellipse95_angle_deg']); t = np.linspace(0, 2*np.pi, 200)
+    ex = s['landing_x_mean_m']+a*np.cos(t)*np.cos(th)-b*np.sin(t)*np.sin(th); ey = s['landing_y_mean_m']+a*np.cos(t)*np.sin(th)+b*np.sin(t)*np.cos(th)
+    ax[1].plot(f['x_landing_m'], f['y_landing_m'], '.', color='#9E9E9E', ms=3.5, mew=0, zorder=2); ax[1].plot(ex, ey, color=OI['blue'], lw=1.8, zorder=3)
+    ax[1].plot(0, 0, '^', color='black', ms=7, zorder=4); ax[1].annotate('pad', (0, 0), (0, -9), textcoords='offset points', ha='center', va='top')
+    x0 = min(0, f['x_landing_m'].min()); x1 = max(ex.max(), f['x_landing_m'].max()); y0 = min(ey.min(), f['y_landing_m'].min()); y1 = max(ey.max(), f['y_landing_m'].max()); p = .06*max(x1-x0, y1-y0)
+    ax[1].set_aspect('equal', adjustable='datalim'); ax[1].set(xlim=(x0-p, x1+p), ylim=(y0-p, y1+p+.24*(y1-y0+2*p)))      # head room for the label
+    ax[1].set(xlabel=f"Distance downwind of the pad, m\n(wind {s['wind_pad_m_s']:g} m/s at the pad, blowing to the right)", ylabel='Distance across the wind, m')
+    ax[1].text(.55, .97, f"95% of landings fall in this ellipse:\n{2*a:.0f} m by {2*b:.0f} m, centred {s['landing_x_mean_m']:.0f} m downwind", transform=ax[1].transAxes, color=OI['blue'], ha='center', va='top', fontweight='bold', bbox=BOX)
+    hs.panel_labels(ax, loc=(.025, .975)); fig.tight_layout(); out(fig, 'mc_flights')
+
+    w = table('results/mc_wind_limit.csv'); fig, ax = plt.subplots(figsize=(5.6, 3.4))
+    for L, key, cc, st, dy in ((2.44, 'safe_wind_rail_2p44_m_s', hs.GREY, '--', 1), (1.83, 'safe_wind_rail_1p83_m_s', OI['blue'], '-', -1)):
+        k = w['rail_m'] == L; x, y = w['wind_m_s'][k], 100*w['share_safe'][k]; ax.plot(x, y, st, color=cc, lw=1.8 if L < 2 else 1.2, zorder=3)
+        ax.plot(s[key], 95, 'o' if L < 2 else 's', color=cc, mec='black', ms=6, zorder=5)
+        yl = 60 if L < 2 else 50; xl = np.interp(yl, y[::-1], x[::-1])
+        ax.text(xl+dy*.22, yl, f"{L:g} m rail\n95% up to {s[key]:.1f} m/s", color=cc, ha='right' if dy < 0 else 'left', va='center', fontweight='bold' if L < 2 else 'normal', bbox=BOX)
+    ax.axhline(95, color='black', lw=.7); ax.text(.1, 93.5, '95% of flights', va='top', bbox=BOX)
+    ax.axvline(4, color='black', lw=.8, ls=':', ymax=.86); ax.text(3.9, 20, 'README limit, 4 m/s', ha='right', va='center', bbox=BOX)
+    ax.set(xlabel='Wind at the pad, m/s', ylabel=f"Flights that keep {s['margin_safe_cal']:g} calibers leaving the rail, %", xlim=(0, 8), ylim=(0, 105)); out(fig, 'mc_wind_limit')
