@@ -189,3 +189,51 @@ def test_6dof_matches_3dof():
         assert f"| {name} | {r['apogee_6dof_m']:.0f} m | {r['roll_max_Hz']:.1f} Hz | {r['y_apogee_6dof_m']:.1f} m |" in README, name
     assert f"apogee {-lift['x_apogee_6dof_m']:.0f} m upwind of the pad, against {-plain[4.0]['x_apogee_6dof_m']:.0f} m without body lift" in README
     assert f"at most {spin['roll_over_pitch_freq_max']:.2f} of it" in README and spin['roll_over_pitch_freq_max'] < 1
+
+
+def test_monte_carlo():
+    """The Monte Carlo summary, wind limit and README numbers follow from the flights and the wind-limit table (in progress)."""
+    f = {k: np.array([float(r[k]) for r in rows('results/mc_flights.csv')]) for k in rows('results/mc_flights.csv')[0]}
+    s = {r['quantity']: float(r['value']) for r in rows('results/mc_summary.csv')}
+    w = np.array([[float(v) for v in r.values()] for r in rows('results/mc_wind_limit.csv')])
+    n = len(f['flight']); close = lambda a, b, tol=2e-5: abs(a-b) <= tol*max(1, abs(b))      # the tables keep 6 significant digits
+    assert n == s['flights'] and n % 2 == 0 and list(f['flight']) == list(range(1, n+1))
+    for key, sd, lim in (('thrust_factor', .067, 1), ('mass_factor', .02, 1), ('drag_factor', .10, 1), ('cant1_deg', .5, 0), ('rail_tilt_deg', 1, D['rail']['deg']), ('rail_direction_deg', 10, 0)):
+        assert np.all(abs(f[key]-lim) <= 3*sd*1.000001) and abs(f[key].std(ddof=1)/sd-1) < 0.1, key      # normal draws, cut off at 3 sigma
+    a = f['apogee_m']
+    for key, v in (('apogee_mean_m', a.mean()), ('apogee_sd_m', a.std(ddof=1)), ('apogee_p5_m', np.percentile(a, 5)), ('apogee_p50_m', np.percentile(a, 50)), ('apogee_p95_m', np.percentile(a, 95)),
+                   ('apogee_min_m', a.min()), ('apogee_max_m', a.max()), ('Vmax_p95_m_s', np.percentile(f['Vmax_m_s'], 95)), ('rail_exit_p5_m_s', np.percentile(f['rail_exit_m_s'], 5)),
+                   ('margin_rail_p5_cal', np.percentile(f['margin_rail_cal'], 5)), ('margin_min_min_cal', f['margin_min_cal'].min()), ('share_safe_at_pad_wind', np.mean(f['margin_rail_cal'] >= s['margin_safe_cal'])),
+                   ('landing_x_mean_m', f['x_landing_m'].mean()), ('landing_range_p95_m', np.percentile(np.hypot(f['x_landing_m'], f['y_landing_m']), 95)), ('half_sample_apogee_mean_m', a[:n//2].mean())):
+        assert close(s[key], v, 1e-4), key
+    assert np.all(f['margin_min_cal'] <= f['margin_rail_cal']+1e-6)
+    # 95% ellipse of the landing points from their covariance
+    xy = np.c_[f['x_landing_m'], f['y_landing_m']]; C = np.cov(xy.T); l, V = np.linalg.eigh(C); k = -2*np.log(.05)
+    assert close(s['ellipse95_half_long_m'], np.sqrt(k*l[1]), 1e-3) and close(s['ellipse95_half_short_m'], np.sqrt(k*l[0]), 1e-3)
+    q = xy-xy.mean(0); inside = np.mean(np.einsum('ij,jk,ik->i', q, np.linalg.inv(C), q) <= k)
+    assert abs(s['ellipse95_share_inside']-inside) < 2.5/n and abs(inside-.95) < .03
+    # wind limit: the share of safe flights falls with the wind, and the safe wind is where it crosses 95%
+    for L, key in ((1.83, 'safe_wind_rail_1p83_m_s'), (2.44, 'safe_wind_rail_2p44_m_s')):
+        t = w[w[:, 0] == L]; assert len(t) and np.all(np.diff(t[:, 2]) <= 0) and t[0, 2] == 1
+        j = np.argmax(t[:, 2] < .95); safe = t[j-1, 1]+(t[j, 1]-t[j-1, 1])*(t[j-1, 2]-.95)/(t[j-1, 2]-t[j, 2])
+        assert close(s[key], safe, 1e-3), key
+        assert s[key.replace('_m_s', '_cp20mm_m_s')] < s[key.replace('_m_s', '_cp10mm_m_s')] < s[key]
+    t = w[(w[:, 0] == 1.83) & (w[:, 1] == s['wind_pad_m_s'])][0]; assert close(t[2], s['share_safe_at_pad_wind'])
+    assert s['safe_wind_rail_1p83_m_s'] < s['safe_wind_rail_2p44_m_s']
+    # doubling the flights moves the answers little
+    assert abs(s['half_sample_apogee_mean_m']/s['apogee_mean_m']-1) < .01 and abs(s['half_sample_safe_wind_m_s']-s['safe_wind_rail_1p83_m_s']) < .25
+    # one input at a time: the design flight is the first row, and each input moves the flight both ways
+    o = rows('results/mc_sensitivity.csv'); assert o[0]['input'] == 'design' and close(float(o[0]['apogee_m']), s['design_apogee_m'])
+    assert len(o) == 19 and all(o[i]['input'] == o[i+1]['input'] and (int(o[i]['sigmas']), int(o[i+1]['sigmas'])) == (1, -1) for i in range(1, 19, 2))
+    # the README rows are these numbers
+    for row in (f"| Apogee | mean {s['apogee_mean_m']:.0f} m, standard deviation {s['apogee_sd_m']:.0f} m; 9 in 10 flights between {s['apogee_p5_m']:.0f} and {s['apogee_p95_m']:.0f} m |",
+                f"| Max speed | mean {s['Vmax_mean_m_s']:.0f} m/s, 95th percentile {s['Vmax_p95_m_s']:.0f} m/s |",
+                f"95% ellipse {2*s['ellipse95_half_long_m']:.0f} m by {2*s['ellipse95_half_short_m']:.0f} m, centred {s['landing_x_mean_m']:.0f} m downwind; 95% of flights within {s['landing_range_p95_m']:.0f} m of the pad |",
+                f"| Minimum stability margin | mean {s['margin_rail_mean_cal']:.2f} cal, 5th percentile {s['margin_rail_p5_cal']:.2f} cal, lowest {s['margin_min_min_cal']:.2f} cal; {100*s['share_safe_at_pad_wind']:.0f}% of flights keep 0.5 cal |",
+                f"| Highest safe wind, 1.83 m rail | {s['safe_wind_rail_1p83_m_s']:.1f} m/s |", f"| Highest safe wind, 2.44 m rail | {s['safe_wind_rail_2p44_m_s']:.1f} m/s |",
+                f"| {n:,} flights, {s['wind_pad_m_s']:g} m/s at the pad | Result |",
+                f"lands {s['design_x_landing_m']:.0f} m downwind, against {s['design_x_landing_constant_wind_m']:.0f} m with",
+                f"to {s['safe_wind_rail_1p83_cp10mm_m_s']:.1f} m/s on the 1.83 m rail and {s['safe_wind_rail_2p44_cp10mm_m_s']:.1f} m/s on the 2.44 m rail, and 20 mm to {s['safe_wind_rail_1p83_cp20mm_m_s']:.1f} and {s['safe_wind_rail_2p44_cp20mm_m_s']:.1f} m/s",
+                f"a mean apogee of {s['half_sample_apogee_mean_m']:.0f} m and a safe wind of {s['half_sample_safe_wind_m_s']:.1f} m/s"):
+        assert row in README, row
+    assert s['share_min_margin_at_rail'] == 1 and 'in every flight it is the margin leaving the rail' in README

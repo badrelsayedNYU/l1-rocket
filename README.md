@@ -95,6 +95,45 @@ Assumptions added to the planar model's:
 
 `matlab -batch "run('matlab/run_6dof.m')"` rewrites `results/compare_3dof_6dof.csv` (about 80 s), and `matlab -batch "assertSuccess(runtests('matlab/tests'))"` runs the six checks of the model (about 100 s).
 
+## Monte Carlo flight study (in progress)
+
+`matlab/monte_carlo.m` flies the 6-DOF model 1,000 times with the H100W on the 1.83 m rail, body lift included, and draws the inputs below at random for each flight. The seed is fixed, so a rerun gives the same flights. Every spread is normal and cut off at three standard deviations. Nothing here is checked against a flight, and the spreads marked as guesses drive the answers.
+
+| Input | Spread (one standard deviation) | Basis |
+|---|---|---|
+| Thrust | 6.7% of the thrust at every instant, burn time fixed | the largest standard deviation of total impulse that certification allows ([thrustcurve.org](https://www.thrustcurve.org/info/certification.html)); most motors are tighter |
+| Dry mass | 2% on the weighed and CAD parts together, and 30% on each of the epoxy, paint and hardware allowances | guess |
+| Drag coefficient | 10% | guess |
+| Fin misalignment | 0.5° of cant on each fin separately | guess; [Box et al.](https://eprints.soton.ac.uk/73938/1/boxetal11_20_282_29.pdf) use 0.0087 rad |
+| Launch angle | 1° about the 3° downwind tilt, and 10° in direction about downwind | guess |
+| Wind | 4 m/s at the pad, 2 m above the ground, growing with height by a 1/7 power law up to 300 m | guess for the profile |
+| Gusts | 15% of the pad wind, along and across it, held for the whole flight | guess |
+
+| 1,000 flights, 4 m/s at the pad | Result |
+|---|---|
+| Apogee | mean 849 m, standard deviation 76 m; 9 in 10 flights between 727 and 970 m |
+| Max speed | mean 156 m/s, 95th percentile 174 m/s |
+| Landing | 95% ellipse 333 m by 222 m, centred 439 m downwind; 95% of flights within 552 m of the pad |
+| Minimum stability margin | mean 0.55 cal, 5th percentile 0.30 cal, lowest 0.07 cal; 58% of flights keep 0.5 cal |
+| Highest safe wind, 1.83 m rail | 3.3 m/s |
+| Highest safe wind, 2.44 m rail | 3.9 m/s |
+
+The highest safe wind is the pad wind up to which at least 95% of the flights keep 0.5 calibers as they leave the rail. Both the 95% and the 0.5 calibers are choices. The minimum margin is taken while the rocket is faster than it left the rail, and in every flight it is the margin leaving the rail.
+
+- **Wind limit.** By this rule the 1.83 m rail is good to 3.3 m/s and the 2.44 m rail to 3.9 m/s. At 4 m/s, 58% of the flights keep 0.5 calibers on the 1.83 m rail and 92% on the 2.44 m rail. The 4 m/s limit in the tables above is left as it is until this study is final.
+- **What drives it.** The gust along the wind moves the margin leaving the rail by 0.15 cal for one standard deviation; no other input moves it by more than 0.03 cal. Thrust moves the apogee by 64 m and drag by 37 m; the rest move it by 13 m or less.
+- **Landing.** With the wind growing with height the rocket with no spread lands 440 m downwind, against 239 m with 4 m/s at every height. The wind profile is a guess.
+- **Centre of pressure.** The study does not vary it. A spread of 10 mm on its position would lower the safe wind to 2.8 m/s on the 1.83 m rail and 3.4 m/s on the 2.44 m rail, and 20 mm to 2.2 and 2.6 m/s.
+- **Enough flights.** The first 500 flights alone give a mean apogee of 852 m and a safe wind of 3.3 m/s.
+
+Assumptions added to the 6-DOF model's:
+- Not varied: propellant mass, burn time, parachute and tumble drag, air density, wind direction with height, roll inertia and the centre of pressure.
+- The wind does not act on the rocket while it is on the rail, and a gust keeps its value for the whole flight.
+- The descent is the planar model's: tumbling at about 18 m/s down to 150 m, then under the parachute, drifting with the wind at each height.
+- After the rail the time step is 5 ms instead of 1 ms, which changes the apogee by less than 0.1 m.
+
+`matlab -batch "run('matlab/run_monte_carlo.m')"` rewrites `results/mc_flights.csv`, `mc_summary.csv`, `mc_wind_limit.csv` and `mc_sensitivity.csv` (about 26 minutes), and `matlab/tests/test_monte_carlo.m` holds the six checks of the study.
+
 ## Nose cone drag
 
 Axisymmetric RANS (k-omega SST, 24,200 cells, y+ near 1) on three 5:1 noses, without the base of the rocket.
