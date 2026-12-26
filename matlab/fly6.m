@@ -9,6 +9,9 @@ function s = fly6(d, mt, mot, wind, opt)
 %   cant_deg      cant of each fin, deg, positive rolls the rocket nose-forward right-handed (default zeros)
 %   body_lift     true adds the Galejs body lift to the flight (default false, as in fly.m)
 %   dt            time step, s (default 1e-3, as in fly.m)
+%   dt_free       time step once off the rail, s (default dt)
+%   cd_scale      factor on the drag coefficient (default 1)
+%   stop          'apogee' (default) or 'rail', which ends the flight as the rocket leaves the rail
 %   free          for tests: struct with y0 (13x1, starts off the rail), tend (s), and flags aero, gravity, fixed_v
 %
 % Same aerodynamics as fly.m (aero.m), applied in the plane of the total angle of attack. Added here: roll from fin cant and roll damping
@@ -16,9 +19,9 @@ function s = fly6(d, mt, mot, wind, opt)
 % the change of inertia with time enters only through jet damping, wind does not act on the rail, no rail friction or tip-off.
 if nargin < 5, opt = struct(); end
 g = @(n,v) getopt(opt,n,v);
-a = aero(d); f = d.fin; n = f.n; A = a.A; D = a.D; dt = g('dt',1e-3); lift = g('body_lift',false);
+a = aero(d); f = d.fin; n = f.n; A = a.A; D = a.D; dt = g('dt',1e-3); dtf = g('dt_free',dt); cds = g('cd_scale',1); lift = g('body_lift',false);
 deg = deg2rad(g('deg',d.rail.deg)); az = deg2rad(g('az_deg',0)); cant = deg2rad(g('cant_deg',zeros(1,n))); cant = cant(:)';
-free = g('free',[]); aeroon = true; gee = 9.80665; fixv = false; tend = inf;
+torail = strcmp(g('stop','apogee'),'rail'); free = g('free',[]); aeroon = true; gee = 9.80665; fixv = false; tend = inf;
 if ~isempty(free)
     aeroon = getopt(free,'aero',true); gee = gee*getopt(free,'gravity',true); fixv = getopt(free,'fixed_v',false); tend = free.tend;
 end
@@ -51,12 +54,14 @@ nmax = ceil(60/dt); T = zeros(nmax,1); Y = zeros(nmax,13); X = zeros(nmax,8); k 
 while k < nmax
     [dy,e] = rhs(t,y); k = k+1; T(k) = t; Y(k,:) = y'; X(k,:) = e;
     if ~off && norm(y(1:3)) >= travel
-        off = true; s.vrail = norm(y(4:6)); s.trail = t;
-        s.stabrail = (a.Xcp-cg(mass(t)-md))/d.D;
+        off = true; s.vrail = norm(y(4:6)); s.trail = t; s.krail = k;
+        s.xcg_rail = cg(mass(t)-md); s.stabrail = (a.Xcp-s.xcg_rail)/d.D;
+        if torail, break, end
     end
     if t >= tend-dt/2 || (isempty(free) && t > mot.tb && y(6) < 0), break, end
-    k1 = dy; k2 = rhs(t+dt/2,y+dt/2*k1); k3 = rhs(t+dt/2,y+dt/2*k2); k4 = rhs(t+dt,y+dt*k3);
-    y = y + dt/6*(k1+2*k2+2*k3+k4); y(7:10) = y(7:10)/norm(y(7:10)); t = t+dt;
+    st = dt; if off, st = dtf; end                                    % not h: rhs shares its variables with this function
+    k1 = dy; k2 = rhs(t+st/2,y+st/2*k1); k3 = rhs(t+st/2,y+st/2*k2); k4 = rhs(t+st,y+st*k3);
+    y = y + st/6*(k1+2*k2+2*k3+k4); y(7:10) = y(7:10)/norm(y(7:10)); t = t+st;
 end
 T = T(1:k); Y = Y(1:k,:); X = X(1:k,:); s.t = T; s.y = Y;
 s.V = X(:,1); s.M = X(:,2); s.acc = X(:,3); s.alpha = X(:,4); s.q = X(:,5);
@@ -81,7 +86,7 @@ s.u = u; s.pitch = atan2d(u(:,3), u(:,1)*cos(az)+u(:,2)*sin(az));     % deg from
         if aeroon
             et2 = [0;0]; if vt > 0, et2 = -vb(2:3)/vt; end            % the normal force pushes against the sideways part of the wind
             N = Q*A*a.CN*sin(al)*min(1,cos(al)); B = 0; if lift, B = Q*A*KB*sin(al)^2; end
-            Fb = Fb - Q*A*a.CD(M,V,rho,mu,t<mot.tb)*vb/max(V,1e-6) + [0; (N+B)*et2 + Q*A*Fcy];
+            Fb = Fb - Q*A*cds*a.CD(M,V,rho,mu,t<mot.tb)*vb/max(V,1e-6) + [0; (N+B)*et2 + Q*A*Fcy];
             S = N*(a.Xcp-xg)*et2 + B*(a.Xp-xg)*et2 + Q*A*Fcy*(a.X(2)-xg); S = S/1e3;      % side force times its arm aft of the CG
             Mb = [Q*A*D*Clf*dmean - rho*V/2*A*D*Cld*w(1); S(2); -S(1)];
             Mb(2:3) = Mb(2:3) - rho*V/2*A*sum(a.CNa.*((a.X-xg)/1e3).^2)*w(2:3);
