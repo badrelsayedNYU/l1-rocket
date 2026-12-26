@@ -3,9 +3,9 @@ Uniform flat plate, so the section CG sits at mid-chord (x_alpha = 0) and r_alph
 shortcut: swept low-aspect-ratio fin treated as one 2D section, use a doublet-lattice model if the margin ever drops below about 2."""
 import numpy as np, json, csv, os
 from scipy.special import hankel2
-here = os.path.dirname(os.path.abspath(__file__)); d = json.load(open(os.path.join(here, '..', 'design.json')))['fin']
+here = os.path.dirname(os.path.abspath(__file__)); D0 = json.load(open(os.path.join(here, '..', 'design.json'))); d = D0['fin']
 C = lambda k: hankel2(1, k)/(hankel2(1, k)+1j*hankel2(0, k))
-rho_s, rho = 1050.0, 1.2
+rho_s, rho = D0['abs_g_cc']*1e3, 1.2
 
 def flutter(fh, fa, a, c, t, xa=None):
     """V-g method. a = elastic axis aft of mid-chord in semichords. Returns flutter and divergence speeds, m/s (inf if none)."""

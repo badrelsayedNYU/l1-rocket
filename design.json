@@ -42,7 +42,8 @@
   "x_from_can_fwd": 22.0
  },
  "motor": "H100W",
- "motor_L": 153.1,
+ "motor_L": 155.0,
+ "abs_g_cc": 1.04,
  "motor_aft_overhang": 6.0,
  "chute": {
   "D_in": 36,

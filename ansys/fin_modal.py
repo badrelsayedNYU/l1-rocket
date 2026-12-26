@@ -7,7 +7,7 @@ EXE = r'D:\ANSYS Inc\ANSYS Student\v261\ansys\bin\winx64\ANSYS261.exe'
 def apdl(root, es, tag, shots):
     cr, ct, s, sw = f['root'], f['tip'], f['span'], f['sweep']
     P = [(0, root), (0, r), (sw, r+s), (sw+ct, r+s), (cr, r), (cr, root)]
-    L = [f'/CLEAR\n/FILNAME,{tag},1\n/PREP7\nET,1,SHELL281\nMP,EX,1,2300\nMP,PRXY,1,0.35\nMP,DENS,1,1.05E-9', f'SECTYPE,1,SHELL\nSECDATA,{f["t"]},1']
+    L = [f'/CLEAR\n/FILNAME,{tag},1\n/PREP7\nET,1,SHELL281\nMP,EX,1,2300\nMP,PRXY,1,0.35\nMP,DENS,1,{d["abs_g_cc"]}E-9', f'SECTYPE,1,SHELL\nSECDATA,{f["t"]},1']
     inner = root < r-1
     pts = P if inner else P[1:5]
     for i, (x, y) in enumerate(pts, 1): L.append(f'K,{i},{x},{y},0')

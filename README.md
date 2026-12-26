@@ -9,17 +9,17 @@ A 54 mm, minimum-cost high-power rocket for a Level 1 certification flight: card
 | Revision 3, H100W | |
 |---|---|
 | Length, body diameter | 1126 mm, 57.4 mm |
-| Mass at liftoff, at burnout | 1194 g, 1073 g |
+| Mass at liftoff, at burnout | 1190 g, 1069 g |
 | CG at liftoff, at burnout (from the nose tip) | 804 mm, 777 mm |
 | CP (from the nose tip) | 913 mm |
-| Stability margin at liftoff, at burnout | 1.91, 2.38 calibers |
-| Stability margin leaving the rail in a 4 m/s crosswind | 0.56 calibers (body lift included) |
-| Thrust to weight, speed leaving a 1.83 m rail | 8.1, 16.3 m/s |
-| Max speed | 157 m/s, Mach 0.46 |
-| Apogee | 860 m (2822 ft) |
+| Stability margin at liftoff, at burnout | 1.90, 2.38 calibers |
+| Stability margin leaving the rail in a 4 m/s crosswind | 0.57 calibers (body lift included) |
+| Thrust to weight, speed leaving a 1.83 m rail | 8.2, 16.4 m/s |
+| Max speed | 158 m/s, Mach 0.46 |
+| Apogee | 862 m (2828 ft) |
 | Ejection delay needed | 10.3 s (trim the 14 s delay to 10 s) |
 | Descent before, after the parachute opens at 150 m | about 18 m/s (estimate), 5.8 m/s |
-| Fin flutter speed, margin on max speed | 364 m/s (TN 4197) and 376 m/s (strip theory), margin 2.32 on the lower |
+| Fin flutter speed, margin on max speed | 364 m/s (TN 4197) and 377 m/s (strip theory), margin 2.31 on the lower |
 
 ![Section](figures/view_section.png)
 ![Exploded](figures/view_exploded.png)
@@ -33,15 +33,15 @@ A 54 mm, minimum-cost high-power rocket for a Level 1 certification flight: card
 
 | Motor | Liftoff mass | Stability | Rail exit | Max speed | Apogee | Margin leaving the rail, 4 m/s crosswind |
 |---|---|---|---|---|---|---|
-| H100W (38 mm) | 1194 g | 1.91 cal | 16.3 m/s | 157 m/s | 860 m (2822 ft) | 0.56 cal |
-| H123W (38 mm) | 1211 g | 1.84 cal | 18.4 m/s | 160 m/s | 883 m (2896 ft) | 0.62 cal |
-| H135W (29 mm) | 1145 g | 2.18 cal | 18.7 m/s | 167 m/s | 882 m (2892 ft) | 0.95 cal |
-| H169WS (29 mm) | 1135 g | 2.22 cal | 24.8 m/s | 184 m/s | 903 m (2963 ft) | 1.26 cal |
-| H219T (38 mm) | 1194 g | 1.90 cal | 26.5 m/s | 185 m/s | 873 m (2866 ft) | 1.02 cal |
-| H130W (38 mm) | 1170 g | 1.98 cal | 25.4 m/s | 156 m/s | 797 m (2616 ft) | 1.06 cal |
-| I140W (38 mm) | 1289 g | 1.71 cal | 19.1 m/s | 214 m/s | 1228 m (4029 ft) | 0.51 cal |
+| H100W (38 mm) | 1190 g | 1.90 cal | 16.4 m/s | 158 m/s | 862 m (2828 ft) | 0.57 cal |
+| H123W (38 mm) | 1208 g | 1.84 cal | 18.4 m/s | 160 m/s | 884 m (2902 ft) | 0.61 cal |
+| H135W (29 mm) | 1141 g | 2.18 cal | 18.6 m/s | 168 m/s | 883 m (2898 ft) | 0.95 cal |
+| H169WS (29 mm) | 1131 g | 2.22 cal | 24.9 m/s | 184 m/s | 904 m (2967 ft) | 1.26 cal |
+| H219T (38 mm) | 1190 g | 1.90 cal | 26.6 m/s | 186 m/s | 875 m (2870 ft) | 1.02 cal |
+| H130W (38 mm) | 1166 g | 1.98 cal | 25.5 m/s | 156 m/s | 799 m (2622 ft) | 1.06 cal |
+| I140W (38 mm) | 1285 g | 1.70 cal | 19.0 m/s | 214 m/s | 1229 m (4033 ft) | 0.51 cal |
 
-The last column includes body lift (see Margins and checks). The H130W leaves the rail at 25.4 m/s and keeps 1.06 calibers there against 0.56 for the H100W, with 120 g of propellant, so it is the better motor for a windy day if the vendor has it. The 29 mm motors need an adapter.
+The last column includes body lift (see Margins and checks). The H130W leaves the rail at 25.5 m/s and keeps 1.06 calibers there against 0.57 for the H100W, with 120 g of propellant, so it is the better motor for a windy day if the vendor has it. The 29 mm motors need an adapter.
 
 The motor pushes the parachute out at apogee, and a Jolly Logic Chute Release holds it shut until 150 m (500 ft). In a 4 m/s wind the rocket should land about 210 m downwind, against 540 m if the parachute opened at apogee. The fall before 150 m assumes the two halves tumble at about 18 m/s, which is an estimate. If the release does not open, the rocket lands at that speed, so test it on the ground first.
 
@@ -56,11 +56,11 @@ Finish matters. A rough print (150 µm) loses about 46 m of apogee and a well sa
 
 | Check | Value | Note |
 |---|---|---|
-| Speed leaving a 1.83 m rail, a 2.44 m rail | 16.3 m/s, 19.5 m/s | counted when the forward button leaves; ask for the longer rail |
-| Stability leaving the rail in a 4 m/s crosswind, 1.83 m and 2.44 m rail | 0.56 cal, 0.74 cal | angle of attack 14° and 12°; body lift moves the CP forward |
+| Speed leaving a 1.83 m rail, a 2.44 m rail | 16.4 m/s, 19.5 m/s | counted when the forward button leaves; ask for the longer rail |
+| Stability leaving the rail in a 4 m/s crosswind, 1.83 m and 2.44 m rail | 0.57 cal, 0.74 cal | angle of attack 14° and 12°; body lift moves the CP forward |
 | Same in a 6 m/s crosswind | 0.15 cal, 0.34 cal | too little: fly in 4 m/s or less |
 | Speed when the charge fires with an 8 s, 10 s, 12 s delay | 23, 6, 16 m/s | 10 s is the one to drill |
-| Landing energy under the parachute | 18 J | 171 J if the Chute Release stays shut |
+| Landing energy under the parachute | 18 J | 170 J if the Chute Release stays shut |
 | Parachute drag as it opens at the tumble speed | 99 N | the cord is rated 950 lb (4.2 kN) |
 | Shock cord length | 4.1 body lengths | |
 | Pull on the coupler joint just after burnout | 7 N | upper bound; the joint must hold this and still let go |
@@ -79,13 +79,13 @@ With no fin cant and the wind in the plane of the rail it reproduces the planar 
 
 | H100W, 1.83 m rail | Apogee | Highest roll rate | Sideways at apogee |
 |---|---|---|---|
-| No wind | 860 m | 0.0 Hz | 0.0 m |
-| No wind, every fin canted 0.5° | 860 m | 2.4 Hz | 0.1 m |
-| 4 m/s wind, body lift in the flight | 860 m | 0.0 Hz | 0.0 m |
-| 4 m/s wind, body lift, every fin canted 0.5° | 860 m | 2.4 Hz | -0.2 m |
-| 4 m/s wind, body lift, one fin canted 0.5° | 861 m | 0.8 Hz | 12.1 m |
+| No wind | 862 m | 0.0 Hz | 0.0 m |
+| No wind, every fin canted 0.5° | 862 m | 2.4 Hz | 0.1 m |
+| 4 m/s wind, body lift in the flight | 862 m | 0.0 Hz | 0.0 m |
+| 4 m/s wind, body lift, every fin canted 0.5° | 862 m | 2.4 Hz | -0.2 m |
+| 4 m/s wind, body lift, one fin canted 0.5° | 862 m | 0.8 Hz | 12.1 m |
 
-- With body lift in the flight the rocket turns less into the wind. In a 4 m/s wind it reaches apogee 23 m upwind of the pad, against 51 m without body lift.
+- With body lift in the flight the rocket turns less into the wind. In a 4 m/s wind it reaches apogee 23 m upwind of the pad, against 50 m without body lift.
 - With 0.5° of cant on every fin the roll rate stays below the pitch frequency while the rocket is faster than it left the rail, at most 0.58 of it.
 
 Assumptions added to the planar model's:
@@ -126,7 +126,7 @@ Checks:
 Two independent estimates for the 4.5 mm ABS fins:
 
 - **NACA TN 4197:** 364 m/s.
-- **Ansys modes and Theodorsen strip theory** on the 75% span section: 376 m/s, the lowest of six cases (two root clamps, three elastic axis positions). The first bending mode is 157 Hz and the first torsion mode 410 Hz with the root clamped at the body surface, or 135 Hz and 366 Hz clamped at the motor tube. The softer root gives the lowest speed. A finer mesh changes the frequencies by less than 0.01%.
+- **Ansys modes and Theodorsen strip theory** on the 75% span section: 377 m/s, the lowest of six cases (two root clamps, three elastic axis positions). The first bending mode is 158 Hz and the first torsion mode 412 Hz with the root clamped at the body surface, or 136 Hz and 367 Hz clamped at the motor tube. The softer root gives the lowest speed. A finer mesh changes the frequencies by less than 0.01%.
 
 ![Flutter](figures/flutter.png)
 ![Modes](figures/fin_modes.png)
@@ -143,14 +143,22 @@ F370, ABS, all three parts fit on one tray. Print the fin can standing on its af
 | Fin can | 14.9 in³ | 179 × 206 × 230 mm |
 | Avionics sled | 1.2 in³ | 47 × 110 × 9 mm |
 
+## Drawings (in progress)
+
+`drawings/` holds one dimensioned A3 sheet for each part that is printed or drilled, and an A2 assembly sheet with the exploded view and parts list. SolidWorks draws them from the same parts through `macros/drawings.swb`; hole stations and materials on each sheet come from `design.json`. Check them against the real tubes and motor before cutting or drilling.
+
+![Assembly drawing](drawings/L1R3-10_Rocket_L1_assembly.png)
+
 ## Cost
 
 About $568 with everything, including $62 for the motor, $140 for the Chute Release and $100 for the altimeter and battery, which are not needed to certify. Prices are from 2026-12-19, before shipping, tax and club membership. See [docs/parts.csv](docs/parts.csv) and [docs/L1_certification.md](docs/L1_certification.md).
 
 ## Assumptions
 
-- Cardboard 0.90 g/cm³, plywood 0.65 g/cm³, ABS 1.05 g/cm³, aluminium 2.70 g/cm³ (avionics bay rods, retainer). Weigh the real parts and rerun.
-- The motor, retainer, rail buttons and altimeter are modelled from published or approximate dimensions, not vendor CAD.
+- Cardboard 0.90 g/cm³, plywood 0.65 g/cm³, ABS-M30 1.04 g/cm³ (Stratasys data sheet, ASTM D792), aluminium 2.70 g/cm³ (avionics bay rods, retainer). Weigh the real parts and rerun.
+- The motor, retainer, rail buttons and altimeter are envelope models from published or approximate dimensions. No vendor CAD files were found for them (searched 2026-12-26).
+- The H100W case is drawn 155 mm long, from the AeroTech DMS sheet (ThrustCurve lists 153 mm). It is provisional until the motor is measured, and changes only the CAD envelope: the flight model takes the motor from `motors/`.
+- The motor ships with a 14 s delay, drilled in 2 s steps to the simulated coast time (10 s here).
 - Parachute drag coefficient 0.8, rail 1.83 m tilted 3° downwind, launch site at 120 m and 15 °C.
 - Constant wind with height, no gusts, no roll.
 
@@ -160,7 +168,9 @@ About $568 with everything, including $62 for the motor, $140 for the Chute Rele
 |---|---|---|---|---|
 | 1 | 1182 g | 1.62 cal | 882 m | first design |
 | 2 | 1199 g | 1.61 cal | 872 m | Chute Release (17.5 g), dark blue nose and fins |
-| 3 | 1194 g | 1.91 cal | 860 m | fins 90 mm span and 4.5 mm thick, set 7 mm further aft; aluminium rods in the avionics bay. Margin leaving the rail in a 4 m/s crosswind 0.17 to 0.56 cal |
+| 3 | 1190 g | 1.90 cal | 862 m | fins 90 mm span and 4.5 mm thick, set 7 mm further aft; aluminium rods in the avionics bay. Margin leaving the rail in a 4 m/s crosswind 0.17 to 0.57 cal |
+
+Revision 3 was first published at 1194 g with ABS at 1.05 g/cm³; the data sheet value of 1.04 g/cm³ takes 3.6 g off the printed parts and moves the CG 0.5 mm forward.
 
 The cases compared for revision 3 are in `results/trade_rev3.csv`, written by `matlab/trade_rev3.m`. Only the row that matches `design.json` uses SolidWorks masses; the others are estimates.
 
@@ -175,6 +185,7 @@ The cases compared for revision 3 are in `results/trade_rev3.csv`, written by `m
 | `fluent/` | nose meshes, solver script, drag table |
 | `results/` | tables behind the figures |
 | `out/` | STLs, part masses |
+| `drawings/` | part drawings and the assembly drawing with its parts list (PDF) |
 | `docs/` | design description, flight card, parts list, certification notes |
 
 Native SolidWorks files are not kept here.
@@ -183,7 +194,7 @@ Native SolidWorks files are not kept here.
 
 Run from a clone, in this order. Each step reads what the one before wrote, and every output is committed, so any step can be rerun on its own.
 
-1. **CAD (Windows, SolidWorks):** `macros/rebuild.sh` runs `macros/gen_cad.py` (macros and `out/place.csv` from `design.json`), then each macro through `macros/run_sw.ps1`, which writes the STLs, part masses and views to `out/`, and `macros/shots.py` crops the views. The scripts use the absolute `D:\SOILDWORKS HUB\Rocket` path of the original machine; edit it to your clone.
+1. **CAD (Windows, SolidWorks):** `macros/rebuild.sh` runs `macros/gen_cad.py` (macros and `out/place.csv` from `design.json`), then each macro through `macros/run_sw.ps1`, which writes the STLs, part masses and views to `out/`, and `macros/shots.py` crops the views. Run `macros/run_sw.ps1 drawings` after step 2 for the drawings, which quote the flight numbers. `gen_cad.py` writes the path of your clone into the macros; `run_sw.ps1` expects SolidWorks at `D:\SOLIDWORKS`.
 2. **Mass, stability and flight (MATLAB, any OS):** `matlab -batch "run('matlab/run_all.m')"` rewrites `results/*.csv` and ends with two checks (the launch mass closes, and apogee is below the drag-free bound) and prints the TN 4197 flutter speed.
 3. **Fin modes and nose drag (licensed Ansys and Fluent):** `ansys/fin_modal.py` and `fluent/run_nose.py`. `python ansys/section_flutter.py` reruns the strip-theory check from the committed modes without Ansys.
 4. **Figures (Python):** `python style/figures.py` redraws `figures/` from the tables.

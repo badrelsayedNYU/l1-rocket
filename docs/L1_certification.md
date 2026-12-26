@@ -15,9 +15,9 @@ Checked 2026-12-19. NAR and Tripoli pages refused direct reading, so items marke
 
 **What usually fails a flight (verify on the form):** unstable flight, no parachute, motor not retained, or damage that stops it from flying again.
 
-**FAA:** this design has 121 g of propellant and weighs 1194 g at liftoff. Class 1 allows up to 125 g, and older editions of 14 CFR 101.22 add a 1500 g limit, so it fits both. The club still holds the waiver and runs the range. Any I motor here goes over 125 g and becomes Class 2.
+**FAA:** this design has 121 g of propellant and weighs 1190 g at liftoff. Class 1 allows up to 125 g, and older editions of 14 CFR 101.22 add a 1500 g limit, so it fits both. The club still holds the waiver and runs the range. Any I motor here goes over 125 g and becomes Class 2.
 
-**Launch site, nearest found:** METRA, Pine Island NY (Tripoli 094), waiver 4500 ft above ground, high-power range fee $20 a weekend. 2027 dates were not posted. The I140W (4029 ft) is too close to that waiver.
+**Launch site, nearest found:** METRA, Pine Island NY (Tripoli 094), waiver 4500 ft above ground, high-power range fee $20 a weekend. 2027 dates were not posted. The I140W (4033 ft) is too close to that waiver.
 
 **Motor purchase:** online sellers ask for Level 1 proof and charge hazmat shipping. First-time flyers normally buy from the on-site vendor and fly under the certification attempt, so ask the club to hold an H100W.
 
@@ -29,7 +29,7 @@ Checked 2026-12-19. NAR and Tripoli pages refused direct reading, so items marke
 - [ ] Retainer cap tight and the motor does not pull out by hand, buttons slide on a 1010 rail
 - [ ] Lifted by the nose, the booster stays on the coupler
 - [ ] Altimeter on, rivets in
-- [ ] Wind 4 m/s (9 mph) or less: the margin leaving a 1.83 m rail is 0.56 calibers at 4 m/s and 0.15 at 6 m/s. The safety-code limit is 9 m/s (20 mph) (verify)
+- [ ] Wind 4 m/s (9 mph) or less: the margin leaving a 1.83 m rail is 0.57 calibers at 4 m/s and 0.15 at 6 m/s. The safety-code limit is 9 m/s (20 mph) (verify)
 - [ ] Longest 1010 rail the club has
 - [ ] Flight card filled in from [flight_card.md](flight_card.md) and shown to the range safety officer
 
