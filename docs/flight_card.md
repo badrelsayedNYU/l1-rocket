@@ -20,5 +20,5 @@ Predictions for the certification flight, from `results/`. Copy them onto the cl
 | Recovery | motor ejection at apogee; 36 in parachute held by a Chute Release to 150 m (500 ft) |
 | Descent | about 18 m/s tumbling, 5.8 m/s under the parachute |
 | Drift in a 4 m/s wind | about 210 m |
-| Wind limit for this rocket | 3 m/s (6.7 mph) |
+| Wind limit for this rocket | 2.5 m/s (5.6 mph) on a 1.83 m rail, 3 m/s (6.7 mph) on a 2.44 m rail |
 | Electronics | altimeter for recording only; nothing fires from it |
