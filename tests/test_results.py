@@ -168,3 +168,24 @@ def test_trade_row_is_the_design():
     for a, b in (('liftoff_g', 'liftoff_g'), ('stab0', 'stab_liftoff_cal'), ('stab_wind4', 'stab_wind4_cal'), ('vrail', 'rail_exit_m_s'), ('apogee', 'apogee_m')):
         assert abs(float(row[0][a])-H[b]) < 1e-6, a
 
+
+
+def test_6dof_matches_3dof():
+    """fly6.m (in progress) against the committed 3-DOF results: the same flight with no roll, and the same apogee in wind."""
+    c = [{k: float(v) for k, v in r.items()} for r in rows('results/compare_3dof_6dof.csv')]
+    plain = {r['wind_m_s']: r for r in c if not (r['body_lift'] or r['cant1_deg'] or r['cant2_deg'] or r['cant3_deg'])}
+    z = plain[0.0]
+    assert abs(z['apogee_6dof_m']-H['apogee_m']) < 0.1 and abs(z['Vmax_6dof_m_s']-H['Vmax_m_s']) < 0.01 and abs(z['rail_exit_6dof_m_s']-H['rail_exit_m_s']) < 0.01
+    wind = {float(r['wind_m_s']): float(r['apogee_m']) for r in rows('results/wind.csv')}
+    assert set(plain) == set(wind)
+    for v, r in plain.items():
+        assert abs(r['apogee_3dof_m']-wind[v]) < 1e-6, v      # the 3-DOF column is the committed model
+        assert abs(r['apogee_6dof_m']-wind[v]) < 0.5, v
+        assert abs(r['y_apogee_6dof_m']) < 1e-6, v            # wind in the rail plane keeps the flight in it
+    lift, spin, spin_wind, one = c[6], c[7], c[8], c[9]
+    assert [lift['wind_m_s'], lift['body_lift'], one['cant1_deg'], one['cant2_deg'], spin['cant3_deg']] == [4, 1, 0.5, 0, 0.5]
+    for name, r in (('No wind', z), ('No wind, every fin canted 0.5°', spin), ('4 m/s wind, body lift in the flight', lift),
+                    ('4 m/s wind, body lift, every fin canted 0.5°', spin_wind), ('4 m/s wind, body lift, one fin canted 0.5°', one)):
+        assert f"| {name} | {r['apogee_6dof_m']:.0f} m | {r['roll_max_Hz']:.1f} Hz | {r['y_apogee_6dof_m']:.1f} m |" in README, name
+    assert f"apogee {-lift['x_apogee_6dof_m']:.0f} m upwind of the pad, against {-plain[4.0]['x_apogee_6dof_m']:.0f} m without body lift" in README
+    assert f"at most {spin['roll_over_pitch_freq_max']:.2f} of it" in README and spin['roll_over_pitch_freq_max'] < 1

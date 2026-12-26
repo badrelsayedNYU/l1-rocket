@@ -71,6 +71,30 @@ The stability margin with body lift uses the Galejs model that OpenRocket uses, 
 
 ![Margin leaving the rail](figures/rail_margin.png)
 
+## 6-DOF model (in progress)
+
+`matlab/fly6.m` flies the same rocket as a rigid body with six degrees of freedom, so the wind can come from any side and the rocket can roll. It reuses the aerodynamics, masses and thrust curve of the planar model, and adds roll from fin cant, roll damping and, as a switch, body lift during the flight. It is checked against the planar model and hand formulas only, not against a flight.
+
+With no fin cant and the wind in the plane of the rail it reproduces the planar model: for winds of 0 to 10 m/s the two apogees differ by less than 1e-9 m.
+
+| H100W, 1.83 m rail | Apogee | Highest roll rate | Sideways at apogee |
+|---|---|---|---|
+| No wind | 860 m | 0.0 Hz | 0.0 m |
+| No wind, every fin canted 0.5° | 860 m | 2.4 Hz | 0.1 m |
+| 4 m/s wind, body lift in the flight | 860 m | 0.0 Hz | 0.0 m |
+| 4 m/s wind, body lift, every fin canted 0.5° | 860 m | 2.4 Hz | -0.2 m |
+| 4 m/s wind, body lift, one fin canted 0.5° | 861 m | 0.8 Hz | 12.1 m |
+
+- With body lift in the flight the rocket turns less into the wind. In a 4 m/s wind it reaches apogee 23 m upwind of the pad, against 51 m without body lift.
+- With 0.5° of cant on every fin the roll rate stays below the pitch frequency while the rocket is faster than it left the rail, at most 0.58 of it.
+
+Assumptions added to the planar model's:
+- Roll inertia is an estimate from the part masses and radii, 0.0012 kg m² at liftoff. The CAD export does not give it.
+- Roll damping is strip theory with the fin's own lift slope, 2.23 per radian. The two-dimensional slope of 2π that OpenRocket uses gives 2.8 times more damping, so the roll rates above may be 2 to 3 times too high.
+- Rigid body, mass symmetric about the axis, no Magnus force, no wind on the rail and no tip-off as the rocket leaves it.
+
+`matlab -batch "run('matlab/run_6dof.m')"` rewrites `results/compare_3dof_6dof.csv` (about 80 s), and `matlab -batch "assertSuccess(runtests('matlab/tests'))"` runs the six checks of the model (about 100 s).
+
 ## Nose cone drag
 
 Axisymmetric RANS (k-omega SST, 24,200 cells, y+ near 1) on three 5:1 noses, without the base of the rocket.
