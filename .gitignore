@@ -31,3 +31,4 @@ out/contact_sheet*
 out/rebuild.txt
 .venv/
 .pytest_cache/
+drawings/native/

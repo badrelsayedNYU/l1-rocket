@@ -20,7 +20,7 @@ T = table();
 for i = 1:size(C,1)
     d = d0; d.fin.span = C(i,1); d.fin.root = C(i,2); d.fin.tip = C(i,3); d.fin.sweep = C(i,4); d.fin.t = C(i,5); d.fin.x_from_can_fwd = C(i,7); mt = mt0;
     [v0,c0] = finvol(d0,r,x0); [v1,c1] = finvol(d,r,x0); k = mt.item=="Fin_Can_F370";
-    m1 = mt.mass_g(k)+1.05*(v1-v0); mt.x_mm(k) = (mt.mass_g(k)*mt.x_mm(k)+1.05*(v1*c1-v0*c0))/m1; mt.mass_g(k) = m1;
+    m1 = mt.mass_g(k)+d0.abs_g_cc*(v1-v0); mt.x_mm(k) = (mt.mass_g(k)*mt.x_mm(k)+d0.abs_g_cc*(v1*c1-v0*c0))/m1; mt.mass_g(k) = m1;
     rod = [25.305 8.704]; mt.mass_g(mt.item=="AvBay_Rod_10-24") = rod(C(i,6)+1);                 % 3.2236 cm3 each in steel or aluminium
     s = fly(d,mt,mo,0); a = s.a; al = atan(4/s.vrail); Vf = flutter(d,G,d.site.elev_m+300);
     T = [T; table(C(i,1),C(i,2),C(i,3),C(i,4),C(i,5),C(i,7),C(i,6),s.m0*1e3,m1,a.Xcp,s.xcg0,s.stab0,s.stabb,(a.Xcp_alpha(al)-(a.Xcp-s.stabrail*d.D))/d.D,s.vrail,s.Vmax,s.apogee,s.delay,s.Vd,Vf,Vf/s.Vmax, ...

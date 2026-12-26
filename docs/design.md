@@ -6,18 +6,18 @@ What every part of the rocket is, how it is held, and the check behind it. Numbe
 
 | Group | Mass |
 |---|---|
-| Nose cone | 107 g |
+| Nose cone | 106 g |
 | Payload tube | 61 g |
-| Avionics bay | 118 g |
+| Avionics bay | 117 g |
 | Recovery | 146 g |
 | Booster tube | 86 g |
 | Motor mount and retainer | 73 g |
-| Fin can with fins | 256 g |
+| Fin can with fins | 254 g |
 | Rail buttons | 2 g |
 | Epoxy, paint and small hardware (allowances) | 85 g |
-| **Dry, without motor** | **933 g** |
+| **Dry, without motor** | **929 g** |
 | AeroTech H100W, loaded | 261 g |
-| **Liftoff** | **1194 g** |
+| **Liftoff** | **1190 g** |
 
 Part by part with stations: `results/mass_table.csv`. The CG is 804 mm from the nose tip at liftoff and 777 mm at burnout; the CP is at 913 mm.
 
@@ -30,15 +30,15 @@ Part by part with stations: `results/mass_table.csv`. The CG is 804 mm from the 
 
 ## Nose cone
 
-- Von Karman, 287 mm long (5:1), 2.4 mm wall, printed in ABS with a 60 mm shoulder. 107 g.
+- Von Karman, 287 mm long (5:1), 2.4 mm wall, printed in ABS with a 60 mm shoulder. 106 g.
 - Fluent runs of this shape and two others are in the README. At this rocket's speed the nose drag is nearly all skin friction.
 
 ## Fins and fin can
 
-- One printed ABS part, 256 g: a 185 mm tube with a 2.4 mm wall, a 45 mm shoulder that glues into the booster tube, and three rings inside that centre the motor tube.
+- One printed ABS part, 254 g: a 185 mm tube with a 2.4 mm wall, a 45 mm shoulder that glues into the booster tube, and three rings inside that centre the motor tube.
 - Three fins, root 150 mm, tip 60 mm, span 90 mm, leading edge swept back 100 mm, 4.5 mm thick with rounded edges. Each fin carries on through the wall as a web to the motor tube.
-- Revision 3 made the fins larger and thicker and moved them 7 mm aft. The reason is the crosswind case: body lift moves the CP forward at angle of attack, and revision 2 kept only 0.17 calibers leaving the rail in a 4 m/s crosswind. Revision 3 keeps 0.56.
-- Flutter: 364 m/s by NACA TN 4197 and 376 m/s by Ansys modes with strip theory, against a top speed of 157 m/s. Margin 2.32 on the lower one. First bending and torsion modes are 135 Hz and 366 Hz with the softer root.
+- Revision 3 made the fins larger and thicker and moved them 7 mm aft. The reason is the crosswind case: body lift moves the CP forward at angle of attack, and revision 2 kept only 0.17 calibers leaving the rail in a 4 m/s crosswind. Revision 3 keeps 0.57.
+- Flutter: 364 m/s by NACA TN 4197 and 377 m/s by Ansys modes with strip theory, against a top speed of 158 m/s. Margin 2.31 on the lower one. First bending and torsion modes are 136 Hz and 367 Hz with the softer root.
 - The fins must print solid. The flutter numbers use room-temperature ABS.
 - SolidWorks finds no interference in the 24-part assembly, and the STL is closed and fits the F370 tray (`out/stl_check.py`).
 
@@ -71,7 +71,7 @@ Part by part with stations: `results/mass_table.csv`. The CG is 804 mm from the 
 
 - Two 1010 buttons at 900 mm and 1085 mm from the nose tip, each screwed into a boss printed inside the fin can.
 - Speed leaving a 1.83 m rail is 16.3 m/s, counted when the forward button leaves. A 2.44 m rail gives 19.5 m/s.
-- In a 4 m/s crosswind the angle of attack leaving the rail is 14° and the margin 0.56 calibers (0.74 on the longer rail). At 6 m/s it is 0.15. Fly in 4 m/s or less and ask for the longer rail.
+- In a 4 m/s crosswind the angle of attack leaving the rail is 14° and the margin 0.57 calibers (0.74 on the longer rail). At 6 m/s it is 0.15. Fly in 4 m/s or less and ask for the longer rail.
 
 ## A person must check before flight
 

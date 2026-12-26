@@ -1,7 +1,7 @@
 clamp,elastic_axis_semichords_aft_of_midchord,V_flutter_m_s,V_divergence_m_s
-surf_f,-0.2,418,653
+surf_f,-0.2,419,653
 surf_f,0,419,478
-surf_f,0.2,498,427
+surf_f,0.2,499,427
 web_f,-0.2,377,583
-web_f,0,376,427
+web_f,0,377,427
 web_f,0.2,443,382
