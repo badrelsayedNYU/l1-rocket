@@ -138,3 +138,14 @@ if os.path.exists(f'{R}/results/mc_summary.csv'):
     ax.axvline(2.5, color=OI['blue'], lw=1.1, ls=':', ymax=.47); ax.text(2.4, 30, '1.83 m rail\nwind limit 2.5 m/s', color=OI['blue'], ha='right', va='center', bbox=BOX)
     ax.axvline(3, color=hs.GREY, lw=1.1, ls=':', ymax=.47); ax.text(3.1, 9, '2.44 m rail\nwind limit 3 m/s', color=hs.GREY, ha='left', va='center', bbox=BOX)
     ax.set(xlabel='Wind at the pad, m/s', ylabel=f"Flights that keep {s['margin_safe_cal']:g} calibers leaving the rail, %", xlim=(0, 8), ylim=(0, 105)); out(fig, 'mc_wind_limit')
+
+if os.path.exists(f'{R}/fluent/aoa_margin.csv'):
+    # Angle-of-attack runs (in progress): one strong colour for Fluent, grey for the estimates, names next to the lines.
+    sys.path.insert(0, f'{R}/fluent'); import aoa_margin as am
+    w = table('fluent/aoa_margin.csv'); C = hs.OKABE_ITO['blue']; fig, ax = plt.subplots(figsize=(5.8, 3.6)); a = np.linspace(0, 20, 81)
+    s = (w['mesh'] == 'medium') & (w['turbulence_model'] == 'k-omega SST') & (w['roll_deg'] == 0); tr = w['turbulence_model'] == 'Transition SST'; X, M = w['alpha_deg'], w['margin_fluent_cal']
+    ax.plot(a, [am.readme_margin(v) for v in np.radians(a)], '-', color=hs.GREY, lw=1.2); ax.plot(X[s], w['margin_crossflow_data_cal'][s], '--s', color=hs.GREY, lw=1.2, ms=4.5)
+    ax.plot(X[s], M[s], '-o', color=C, lw=1.8, ms=5.5, zorder=4); ax.plot(X[tr], M[tr], 'D', color=C, mfc='white', mew=1.6, ms=7, zorder=5)
+    ax.text(10.6, 2.12, 'Fluent, fully turbulent', color=C, fontweight='bold', va='center'); ax.annotate('Fluent, transition\nmodel', (X[tr][0], M[tr][0]), (12.6, .97), color=C, fontweight='bold', ha='center', va='center', arrowprops=dict(arrowstyle='-', lw=.7, color=C, shrinkB=5))
+    ax.text(18.3, 1.0, 'Fluent fins,\nbody from\ncrossflow data', color=hs.GREY, ha='left', va='center'); ax.text(5.2, 1.12, 'aero.m', color=hs.GREY, ha='right', va='center')
+    ax.set(xlabel='Angle of attack, deg', ylabel='Stability margin leaving the rail, calibers', xlim=(0, 22.5), ylim=(0, 2.4), xticks=range(0, 21, 4)); out(fig, 'aoa_margin')
