@@ -1,0 +1,9 @@
+alpha_deg,roll_deg,mesh,turbulence_model,Xcp_mm,margin_fluent_cal,margin_aero_m_cal,margin_crossflow_data_cal
+4,0,medium,k-omega SST,921.3,2.088,1.452,1.919
+8,0,medium,k-omega SST,916.0,1.997,1.042,1.652
+13.748,0,coarse,k-omega SST,896.5,1.657,0.564,nan
+13.748,0,fine,k-omega SST,897.4,1.672,0.564,nan
+13.748,0,medium,Transition SST,873.3,1.253,0.564,nan
+13.748,0,medium,k-omega SST,897.3,1.671,0.564,1.265
+18,0,medium,k-omega SST,880.2,1.373,0.276,1.003
+13.748,60,medium,k-omega SST,899.5,1.709,0.564,nan

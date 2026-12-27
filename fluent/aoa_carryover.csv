@@ -1,0 +1,7 @@
+alpha_deg,roll_deg,turbulence_model,tube_level_dCN_dx_per_m,tube_crossflow_Cd,extra_CN,extra_x_mm,fins_CN
+4,0,k-omega SST,0.0859,0.80,0.2731,981.5,1.1528
+8,0,k-omega SST,0.2866,0.67,0.5320,982.1,2.3423
+13.748,0,k-omega SST,0.9552,0.76,0.8191,985.2,3.9393
+18,0,k-omega SST,1.6628,0.79,0.9879,986.9,4.9983
+13.748,60,k-omega SST,0.9495,0.76,0.8073,985.3,3.9182
+13.748,0,Transition SST,1.5814,1.26,0.6959,987.3,3.9435

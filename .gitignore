@@ -32,3 +32,5 @@ out/rebuild.txt
 .venv/
 .pytest_cache/
 drawings/native/
+fluent/*.step
+fluent/aoa_runs/

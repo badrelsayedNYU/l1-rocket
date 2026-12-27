@@ -137,6 +137,29 @@ Assumptions added to the 6-DOF model's:
 
 `matlab -batch "run('matlab/run_monte_carlo.m')"` rewrites `results/mc_flights.csv`, `mc_summary.csv`, `mc_wind_limit.csv` and `mc_sensitivity.csv` (about 26 minutes), and `matlab/tests/test_monte_carlo.m` holds the six checks of the study.
 
+## Stability at angle of attack (in progress)
+
+Fluent on the whole rocket, with fins and base, puts the margin leaving the 1.83 m rail in a 4 m/s crosswind at 1.25 to 1.67 calibers, against 0.56 from `aero.m` at the same conditions (0.57 above, after the mass update). The range comes from the turbulence model. Nothing here is measured on the rocket, so the wind limits above still use `aero.m`.
+
+![Stability margin against angle of attack](figures/aoa_margin.png)
+
+*Fluent and published crossflow data both put the margin at 13.7° above the 0.56 calibers of `aero.m`.*
+
+| 13.748°, 16.83 m/s | CN | CP | Margin |
+|---|---|---|---|
+| Fully turbulent (k-omega SST), 376,305 cells | 6.060 | 896.5 mm | 1.66 cal |
+| Same, 512,053 cells | 6.061 | 897.3 mm | 1.67 cal |
+| Same, 777,439 cells | 6.034 | 897.4 mm | 1.67 cal |
+| Same, 512,053 cells, wind onto a fin | 6.027 | 899.5 mm | 1.71 cal |
+| Transition SST, 512,053 cells | 6.516 | 873.3 mm | 1.25 cal |
+
+- **Why it is above `aero.m`.** The fins agree: CN 3.94 in Fluent, 3.64 in `aero.m`, both centred near 1,015 mm. But the fins also push on the tube beside them, with 0.20 to 0.24 of their own force in the k-omega SST runs, centred near 985 mm. `aero.m` leaves that out.
+- **Which turbulence model.** The k-omega SST run gives the bare tube a crossflow drag coefficient of 0.76 and the transition run 1.26. [Jorgensen, NASA TN D-6996](https://ntrs.nasa.gov/api/citations/19730006261/downloads/19730006261.pdf) gives 1.2 for laminar flow over a long cylinder, times about 0.76 for a body this slender (read off his figure 4). With his formula for the nose and tube and Fluent's fins, the margin at 13.748° is 1.27 calibers. That is close to the transition run, so the fully turbulent margins look too high.
+- **Checks.** The three meshes, each 1.24 to 1.25 times finer on the surface than the last, agree within 0.9 mm on the CP, but CN does not fall or rise steadily with mesh size, so there is no formal grid-convergence figure. Forces are steady in every case. Average y+ is 0.9 to 1.4 on the nose, tube and fins, slightly over the target of 1. From 0 to 4° the normal force rises 37% faster than Barrowman, outside the 15% I had set; the force on the tube beside the fins explains most of it.
+- **Not done.** A full model to check the half model (its mesh failed three times), and the transition model at other angles, meshes or inlet turbulence. It ran once, with 0.5% turbulence at the inlet, which decays to about 0.15% at the rocket by my estimate.
+
+Setup: half model with a symmetry plane, steady, constant density 1.2077 kg/m³, second order, 1,000 iterations; no rail buttons, launch rail, motor plume or roll. The CG is 801.4 mm from the nose tip. `fluent/make_geometry_mm.py` (needs CadQuery) and `fluent/run_aoa.py` (needs PyFluent, on Windows) build the meshes and run the cases, and `fluent/aoa_body_load.py` gives the force along the tube. `python fluent/aoa_margin.py` rebuilds `aoa_margin.csv` from the Fluent forces in `aoa_table.csv` and `aoa_carryover.csv`. The case files stay on the desktop.
+
 ## Nose cone drag
 
 Axisymmetric RANS (k-omega SST, 24,200 cells, y+ near 1) on three 5:1 noses, without the base of the rocket.
@@ -224,7 +247,7 @@ The cases compared for revision 3 are in `results/trade_rev3.csv`, written by `m
 | `macros/` | SolidWorks macros that build the parts and the assembly |
 | `matlab/` | aerodynamics, flight, flutter |
 | `ansys/` | fin modes and the section flutter check |
-| `fluent/` | nose meshes, solver script, drag table |
+| `fluent/` | nose meshes, solver script, drag table; rocket geometry, forces and margins at angle of attack |
 | `results/` | tables behind the figures |
 | `out/` | STLs, part masses |
 | `drawings/` | part drawings and the assembly drawing with its parts list (PDF) |
