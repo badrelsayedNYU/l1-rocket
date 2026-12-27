@@ -33,3 +33,4 @@ out/rebuild.txt
 .pytest_cache/
 drawings/native/
 fluent/*.step
+fluent/aoa_runs/
