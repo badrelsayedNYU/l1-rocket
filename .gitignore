@@ -32,3 +32,4 @@ out/rebuild.txt
 .venv/
 .pytest_cache/
 drawings/native/
+fluent/*.step
