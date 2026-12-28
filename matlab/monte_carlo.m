@@ -17,17 +17,19 @@ function R = monte_carlo(o)
 %     gust      0.15   fraction of the pad wind, separately along and across it, frozen for the whole flight (GUESS)
 %     cp_mm     0      mm on the centre of pressure, applied to the margins only and not to the flight
 %   z        N x 14 standard normal draws to use instead of random ones (for one-at-a-time runs)
+%   cp       CP in mm from the nose tip as a function of the angle of attack in rad, for the margins leaving the rail only and not for the flight
+%            (default: Barrowman with body lift from aero.m; cp_table.m gives one from a CFD table)
 % Columns of the draws: thrust, mass, 3 allowances, drag, 3 fin cants, rail tilt, rail direction, gust along, gust across, CP.
 % Not varied: propellant mass, burn time, parachute and tumble drag, air density, wind direction with height, roll inertia.
 here = fileparts(mfilename('fullpath')); d = jsondecode(fileread(fullfile(here,'..','design.json')));
-p = struct('N',1000,'seed',1,'wind',4,'rail',d.rail.L_m,'stop','apogee','winds',(0:0.25:8)','margin_min',0.5,'shear',1/7,'zref',2,'ztop',300,'dt_free',5e-3,'z',[]);
+p = struct('N',1000,'seed',1,'wind',4,'rail',d.rail.L_m,'stop','apogee','winds',(0:0.25:8)','margin_min',0.5,'shear',1/7,'zref',2,'ztop',300,'dt_free',5e-3,'z',[],'cp',[]);
 p.sig = struct('thrust',0.067,'mass',0.02,'allow',0.30,'drag',0.10,'cant_deg',0.5,'tilt_deg',1,'az_deg',10,'gust',0.15,'cp_mm',0);
 if nargin, f = fieldnames(o); else, f = {}; end
 for i = 1:numel(f)
     if strcmp(f{i},'sig'), q = fieldnames(o.sig); for j = 1:numel(q), p.sig.(q{j}) = o.sig.(q{j}); end
     else, p.(f{i}) = o.(f{i}); end
 end
-sg = p.sig; mt = masses(d); mo = motor_read(d.motor); d.rail.L_m = p.rail; a = aero(d); D = d.D;
+sg = p.sig; mt = masses(d); mo = motor_read(d.motor); d.rail.L_m = p.rail; a = aero(d); D = d.D; if isempty(p.cp), p.cp = a.Xcp_alpha; end
 if isempty(p.z), rng(p.seed,'twister'); Z = max(min(randn(p.N,14),3),-3); else, Z = p.z; end
 N = size(Z,1); full = ~strcmp(p.stop,'rail');
 ia = find(~cellfun(@isempty,strfind(cellstr(mt.item),'(allowance)'))); assert(numel(ia) == 3)
@@ -67,7 +69,7 @@ function m = railmargin(p,a,D,R,wind,idx,cp_mm)
 Z = R.Z(idx,:); u = R.u0(idx,:); n = numel(idx);
 w = [wind*(min(max(R.h_rail(idx),p.zref),p.ztop)/p.zref).^p.shear + wind*p.sig.gust*Z(:,12), wind*p.sig.gust*Z(:,13), zeros(n,1)];
 vr = R.vrail(idx).*u - w; al = atan2(sqrt(sum(cross(u,vr,2).^2,2)), sum(u.*vr,2));
-m = (arrayfun(a.Xcp_alpha,al) - R.xcg_rail(idx))/D + cp_mm*Z(:,14)/D;
+m = (arrayfun(p.cp,al) - R.xcg_rail(idx))/D + cp_mm*Z(:,14)/D;
 end
 
 function [T,safe] = windlimit(p,a,D,R,idx,cp_mm)
