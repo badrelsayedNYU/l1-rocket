@@ -1,0 +1,7 @@
+cp,rail_m,safe_wind_m_s
+aero.m,1.83,3.27299
+Fluent k-omega SST,1.83,4.0819
+Fluent fins with crossflow data on the body,1.83,4.0819
+aero.m,2.44,3.86058
+Fluent k-omega SST,2.44,4.81
+Fluent fins with crossflow data on the body,2.44,4.81

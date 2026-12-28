@@ -248,3 +248,22 @@ def test_monte_carlo():
     assert 'Wind 2.5 m/s (5.6 mph) or less on a 1.83 m rail, 3 m/s (6.7 mph) or less on a 2.44 m rail:' in notes and f"95% of the flights keep 0.5 calibers leaving the rail up to {cp10}." in notes
     assert f"only up to {s['safe_wind_rail_1p83_m_s']:.1f} m/s on the 1.83 m rail and {s['safe_wind_rail_2p44_m_s']:.1f} m/s on the 2.44 m rail, and up to {s['safe_wind_rail_1p83_cp10mm_m_s']:.1f} and {s['safe_wind_rail_2p44_cp10mm_m_s']:.1f} m/s with our own estimate of 10 mm" in design
     assert 'Fly in 2.5 m/s or less on the 1.83 m rail and 3 m/s or less on the 2.44 m rail, and ask for the longer rail' in design
+
+
+def test_monte_carlo_cp_cases():
+    """The safe winds with the Fluent centre of pressure are the README's, and the table the reader takes agrees with itself (in progress)."""
+    s = {r['quantity']: float(r['value']) for r in rows('results/mc_summary.csv')}
+    c = {(r['cp'], float(r['rail_m'])): float(r['safe_wind_m_s']) for r in rows('results/mc_cp_cases.csv')}
+    fluent = sorted({k[0] for k in c} - {'aero.m'}); assert len(c) == 6 and len(fluent) == 2
+    for L, key in ((1.83, 'safe_wind_rail_1p83_m_s'), (2.44, 'safe_wind_rail_2p44_m_s')):
+        assert abs(c['aero.m', L]-s[key]) <= 2e-5*s[key]                        # the same flights and rule as the study
+        assert c[fluent[0], L] == c[fluent[1], L] > c['aero.m', L]              # the same for both: set where the flights pass the last Fluent angle
+    assert c[fluent[0], 1.83] < c[fluent[0], 2.44]
+    assert f"With it the safe wind is {c[fluent[0], 1.83]:.1f} m/s on the 1.83 m rail and {c[fluent[0], 2.44]:.1f} m/s on the 2.44 m rail" in README
+    assert 'The wind limits stay at 2.5 and 3 m/s and still use `aero.m`.' in README and 2.5 < c[fluent[0], 1.83] and 3 < c[fluent[0], 2.44]
+    # what matlab/cp_table.m checks when it reads the Fluent table: Xcp = -M/N to 0.5 mm, and 4 to 18 deg on the medium mesh
+    t = rows('fluent/aoa_table.csv'); a = []
+    for r in t:
+        if r['Xcp_mm']: assert abs(-1e3*float(r['M_nose_Nm'])/float(r['N_N'])-float(r['Xcp_mm'])) < 0.5
+        if r['Xcp_mm'] and (r['mesh'], r['turbulence_model'], r['roll_deg']) == ('medium', 'k-omega SST', '0'): a.append(float(r['alpha_deg']))
+    assert sorted(a) == [4, 8, 13.748, 18] and 'Fluent ran up to 18°' in README

@@ -124,6 +124,7 @@ The highest safe wind is the pad wind up to which at least 95% of the flights ke
 - **What drives it.** The gust along the wind moves the margin leaving the rail by 0.15 cal for one standard deviation; no other input moves it by more than 0.03 cal. Thrust moves the apogee by 64 m and drag by 38 m; the rest move it by 13 m or less.
 - **Landing.** With the wind growing with height the rocket with no spread lands 442 m downwind, against 240 m with 4 m/s at every height. The wind profile is a guess.
 - **Centre of pressure.** The study does not vary it. A spread of 10 mm on its position would lower the safe wind to 2.8 m/s on the 1.83 m rail and 3.4 m/s on the 2.44 m rail, and 20 mm to 2.2 and 2.6 m/s. The 10 mm is our own estimate, not a published value, and the wind limits are set below the safe winds it gives.
+- **Centre of pressure from Fluent (in progress).** `matlab/cp_table.m` reads `fluent/aoa_table.csv`, and `monte_carlo.m` can take that centre of pressure in place of the one from `aero.m`. With it the safe wind is 4.1 m/s on the 1.83 m rail and 4.8 m/s on the 2.44 m rail, with Fluent's own centre of pressure and with crossflow data on the body alike (see [Stability at angle of attack](#stability-at-angle-of-attack-in-progress)). Fluent ran up to 18°, and a flight that leaves the rail at a larger angle is counted as unsafe, so these winds are where 5% of the flights pass 18°: the range of the Fluent runs sets them, not the centre of pressure. The wind limits stay at 2.5 and 3 m/s and still use `aero.m`.
 - **Enough flights.** The first 500 flights alone give a mean apogee of 854 m and a safe wind of 3.3 m/s.
 
 ![Apogee spread and landing ellipse of the 1,000 flights](figures/mc_flights.png)
@@ -135,7 +136,7 @@ Assumptions added to the 6-DOF model's:
 - The descent is the planar model's: tumbling at about 18 m/s down to 150 m, then under the parachute, drifting with the wind at each height.
 - After the rail the time step is 5 ms instead of 1 ms, which changes the apogee by less than 0.1 m.
 
-`matlab -batch "run('matlab/run_monte_carlo.m')"` rewrites `results/mc_flights.csv`, `mc_summary.csv`, `mc_wind_limit.csv` and `mc_sensitivity.csv` (about 26 minutes), and `matlab/tests/test_monte_carlo.m` holds the six checks of the study.
+`matlab -batch "run('matlab/run_monte_carlo.m')"` rewrites `results/mc_flights.csv`, `mc_summary.csv`, `mc_wind_limit.csv` and `mc_sensitivity.csv` (about 26 minutes), `matlab -batch "run('matlab/run_cp_cases.m')"` rewrites `results/mc_cp_cases.csv` (about 4 minutes), and `matlab/tests/test_monte_carlo.m` holds the seven checks of the study.
 
 ## Stability at angle of attack (in progress)
 
